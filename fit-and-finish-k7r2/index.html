@@ -287,14 +287,16 @@ function panel(k, pre) {
   const view = pre === "l" ? (isStory(k) ? `<button class="btn" data-story="${k.slice(1)}">View story</button>` : `<button class="btn" data-post="${k}">View post</button>`) : "";
   let next = "";
   if (pre === "s" && s === "approved") { const i = POSTS.findIndex((p) => p.id === k); if (i > -1 && i < POSTS.length - 1) next = `<button class="btn" data-post="${POSTS[i + 1].id}">Next: post ${POSTS[i + 1].n} ›</button>`; }
-  const voice = "https://wa.me/" + WA + "?text=" + encodeURIComponent(`Change for ${L} (${keyTitle(k)}), voice note below 👇`);
+  const voice = "https://wa.me/" + WA + "?text=" + encodeURIComponent(`Change for ${L} (${keyTitle(k)}) 👇
+
+(Press send on this message, then hold the 🎤 microphone and say your change)`);
   const typed = r.status === "changes" && r.note && r.note !== VOICE ? r.note.replace(" (plus a voice note on WhatsApp)", "") : "";
   const form = `<div class="lf" id="${pre}f-${k}" hidden>
       <label for="${pre}n-${k}">What should change on ${L.toLowerCase()}?</label>
       <textarea id="${pre}n-${k}" placeholder="Type it here, or tap the microphone on your keyboard and say it">${esc(typed)}</textarea>
       <div class="row"><button class="btn ok" data-savechg="${k}" data-pre="${pre}">Save change</button>
       <a class="btn voice" href="${voice}" target="_blank" rel="noopener" data-voice="${k}" data-pre="${pre}">🎤 Voice note instead</a></div>
-      <small>Voice note opens WhatsApp to Justin: hold the microphone and say what you'd like.</small></div>`;
+      <small><b>How the voice note works:</b> WhatsApp opens with a message to Justin. Press send, then hold the 🎤 microphone and say your change.</small></div>`;
   let main;
   if (s === "changes") main = `<div class="thanks"><b>✓ Thanks, your change is saved</b><span>${r.note === VOICE ? "You sent it as a voice note on WhatsApp." : "“" + esc(r.note) + "”"}</span><span>Justin gets it when you tap Send to Justin at the bottom.</span>
       <div class="row">${view}<button class="linkbtn" data-chg="${k}" data-pre="${pre}">Add something or change it</button></div></div>`;
