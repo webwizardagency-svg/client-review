@@ -179,6 +179,18 @@ main { padding-block: 22px 150px; }
 .sendbar .tally b { color: var(--fg); }
 .send { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border-radius: 10px; background: #1E7A49; color: #fff; font-weight: 800; text-decoration: none; white-space: nowrap; }
 .sendbar .hint { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+body.modal .sendbar, body.typing .sendbar { display: none; }
+.pnl { display: grid; gap: 10px; }
+.pnl .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.thanks { display: grid; gap: 4px; padding: 12px 14px; border-radius: 10px; background: var(--ok-bg); color: var(--fg); font-size: 14.5px; overflow-wrap: anywhere; }
+.thanks b { color: var(--ok); }
+.thanks span { color: var(--muted); }
+.thanks .row { margin-top: 6px; }
+.linkbtn { border: 0; background: none; padding: 8px 2px; color: var(--link); font-weight: 700; text-decoration: underline; cursor: pointer; }
+.voice { display: inline-flex; align-items: center; text-decoration: none; color: var(--fg); }
+.lf label { font-weight: 700; font-size: 14px; }
+.lf small { color: var(--muted); font-size: 12.5px; }
+.post { padding-bottom: 28px; }
 </style>
 </head>
 <body>
@@ -189,7 +201,7 @@ main { padding-block: 22px 150px; }
     <h1>Your Instagram &amp; Facebook posts</h1>
     <p><b>Six weeks of posts, Mon 7 Dec to Sun 17 Jan.</b> <span id="countline"></span> Nothing goes out until you've approved it.</p>
     <div class="how">
-      <div><b>Tap any post</b> to see it as it'll look on Instagram: swipe the pictures, play the reels, read the caption. <b>Tap the round logo</b> to watch the stories.</div>
+      <div><b>Profile</b> shows your Instagram as it'll look: tap any post to swipe the pictures, play the reel and read the caption, or tap the round logo for the stories. <b>List</b> shows every post and story in date order, each with a View button.</div>
       <span id="howapprove">Tap <b>Approve</b> or <b>Ask for a change</b> on each one, or approve them all at once. Then tap <b>Send to Justin</b> at the bottom: WhatsApp opens with your answers written out, ready to send.</span>
       <button class="allbtn" id="allTop">Approve all</button>
     </div>
@@ -197,8 +209,8 @@ main { padding-block: 22px 150px; }
 </header>
 <nav class="tabs" aria-label="Views"><div class="wrap" role="tablist">
   <button role="tab" id="t-profile" aria-selected="true" aria-controls="v-profile">Profile</button>
-  <button role="tab" id="t-order" aria-selected="false" aria-controls="v-order">Day by day (approve here)</button>
-  <button role="tab" id="t-kit" aria-selected="false" aria-controls="v-kit">Profile kit</button>
+  <button role="tab" id="t-order" aria-selected="false" aria-controls="v-order">List (approve here)</button>
+  <button role="tab" id="t-kit" aria-selected="false" aria-controls="v-kit">Profile details</button>
 </div></nav>
 
 <main class="wrap">
@@ -267,11 +279,28 @@ function chip(id) { const s = statusOf(id); return s === "approved" ? '<span cla
 
 const ALL = [...POSTS.map((p) => p.id), ...STORIES.map((s) => "S" + s.n)];
 const label = (k) => k[0] === "S" && /^S\d+$/.test(k) ? "Story " + k.slice(1) : "Post " + POSTS.find((p) => p.id === k).n;
-function mini(k) {
-  const r = reviews[k] || {};
-  return `<div class="mini"><button class="btn ok" data-ok="${k}">${statusOf(k) === "approved" ? "✓ Approved" : "Approve"}</button><button class="btn chg" data-chg="${k}">Ask for a change</button></div>
-    ${r.status === "changes" && r.note ? `<div class="lnote">Change: ${esc(r.note)}</div>` : ""}
-    <div class="lf" id="lf-${k}" hidden><textarea id="ln-${k}" aria-label="What should change on ${label(k)}?" placeholder="What should change?">${esc(r.note || "")}</textarea><button class="btn" data-savechg="${k}">Save change</button></div>`;
+const VOICE = "voice note sent on WhatsApp";
+const isStory = (k) => /^S\d+$/.test(k);
+const keyTitle = (k) => isStory(k) ? STORIES.find((s) => "S" + s.n === k).note : POSTS.find((p) => p.id === k).title;
+function panel(k, pre) {
+  const r = reviews[k] || {}, s = statusOf(k), L = label(k);
+  const view = pre === "l" ? (isStory(k) ? `<button class="btn" data-story="${k.slice(1)}">View story</button>` : `<button class="btn" data-post="${k}">View post</button>`) : "";
+  let next = "";
+  if (pre === "s" && s === "approved") { const i = POSTS.findIndex((p) => p.id === k); if (i > -1 && i < POSTS.length - 1) next = `<button class="btn" data-post="${POSTS[i + 1].id}">Next: post ${POSTS[i + 1].n} ›</button>`; }
+  const voice = "https://wa.me/" + WA + "?text=" + encodeURIComponent(`Change for ${L} (${keyTitle(k)}), voice note below 👇`);
+  const typed = r.status === "changes" && r.note && r.note !== VOICE ? r.note.replace(" (plus a voice note on WhatsApp)", "") : "";
+  const form = `<div class="lf" id="${pre}f-${k}" hidden>
+      <label for="${pre}n-${k}">What should change on ${L.toLowerCase()}?</label>
+      <textarea id="${pre}n-${k}" placeholder="Type it here, or tap the microphone on your keyboard and say it">${esc(typed)}</textarea>
+      <div class="row"><button class="btn ok" data-savechg="${k}" data-pre="${pre}">Save change</button>
+      <a class="btn voice" href="${voice}" target="_blank" rel="noopener" data-voice="${k}" data-pre="${pre}">🎤 Voice note instead</a></div>
+      <small>Voice note opens WhatsApp to Justin: hold the microphone and say what you'd like.</small></div>`;
+  let main;
+  if (s === "changes") main = `<div class="thanks"><b>✓ Thanks, your change is saved</b><span>${r.note === VOICE ? "You sent it as a voice note on WhatsApp." : "“" + esc(r.note) + "”"}</span><span>Justin gets it when you tap Send to Justin at the bottom.</span>
+      <div class="row">${view}<button class="linkbtn" data-chg="${k}" data-pre="${pre}">Add something or change it</button></div></div>`;
+  else if (s === "approved") main = `<div class="row">${view}<span class="chip ok">✓ Approved</span><button class="linkbtn" data-chg="${k}" data-pre="${pre}">Ask for a change instead</button></div>${next ? `<div class="row">${next}</div>` : ""}`;
+  else main = `<div class="row">${view}<button class="btn ok" data-ok="${k}">${pre === "s" ? "Approve " + L.toLowerCase() : "Approve"}</button><button class="btn chg" data-chg="${k}" data-pre="${pre}">Ask for a change</button></div>`;
+  return `<div class="pnl">${main}${form}</div>`;
 }
 function ranges(nums) {
   const out = []; let a = null, b = null;
@@ -298,7 +327,7 @@ function renderBar() {
   $("#send").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(message());
 }
 function store() { try { localStorage.setItem(KEY, JSON.stringify(reviews)); } catch (_) {} }
-function setReview(k, body) { reviews[k] = { ...body, at: new Date().toISOString() }; store(); renderAll(); }
+function setReview(k, body) { reviews[k] = { ...body, at: new Date().toISOString() }; store(); document.body.classList.remove("typing"); renderAll(); }
 let allArmed = false;
 function approveAll(btn) {
   if (!allArmed) { allArmed = true; btn.textContent = "Tap again to approve all " + ALL.filter((k) => statusOf(k) !== "changes").length; setTimeout(() => { allArmed = false; btn.textContent = "Approve all"; }, 4000); return; }
@@ -326,9 +355,9 @@ function renderList() {
       POSTS.filter((p) => p.week === w && p.day === d).forEach((p) => rows.push(`<div class="item"><button class="th" data-post="${p.id}" aria-label="Open post ${p.n}"><img src="${cover(p)}" alt="" loading="lazy"></button>
         <div class="meta"><div class="top"><span class="kind">Post ${p.n} · ${p.kind === "reel" ? "reel, " + Math.round(p.secs) + " s" : p.slides + " pictures"}</span>${chip(p.id)}</div>
         <b>${esc(p.title)}</b><span class="when">${esc(p.when)} · Instagram + Facebook${p.pin ? " · pinned" : ""}</span>
-        <span class="cap">${esc(p.caption.split("\n")[0])}</span>${mini(p.id)}</div></div>`));
+        <span class="cap">${esc(p.caption.split("\n")[0])}</span>${panel(p.id, "l")}</div></div>`));
       STORIES.filter((s) => s.week === w && s.day === d).forEach((s) => rows.push(`<div class="item"><button class="th story" data-story="${s.n}" aria-label="Open story ${s.n}"><img src="${storyImg(s.n)}" alt="" loading="lazy"></button>
-        <div class="meta"><div class="top"><span class="kind">Story ${s.n}${s.video ? " · video" : ""}</span>${chip("S" + s.n)}</div><b>${esc(s.note)}</b><span class="when">${esc(s.when)} · Instagram + Facebook stories</span>${mini("S" + s.n)}</div></div>`));
+        <div class="meta"><div class="top"><span class="kind">Story ${s.n}${s.video ? " · video" : ""}</span>${chip("S" + s.n)}</div><b>${esc(s.note)}</b><span class="when">${esc(s.when)} · Instagram + Facebook stories</span>${panel("S" + s.n, "l")}</div></div>`));
     });
     return `<section class="week"><h2>${wk(w)}</h2><div class="items">${rows.join("")}</div></section>`;
   }).join("");
@@ -346,20 +375,15 @@ function renderKit() {
     ${row("Pinned on Instagram", KIT.pins, "", "")}`;
 }
 
-const vis = { top: 0, h: innerHeight };
-const probe = document.createElement("div"); probe.setAttribute("aria-hidden", "true");
-probe.style.cssText = "position:absolute;left:0;top:0;width:1px;pointer-events:none;visibility:hidden";
-document.body.appendChild(probe);
 let visIO = null;
 function fitVisible(el) {
-  probe.style.height = Math.max(document.documentElement.scrollHeight, innerHeight) + "px";
-  const place = () => { el.style.top = vis.top + "px"; el.style.height = vis.h + "px"; el.style.bottom = "auto"; document.documentElement.style.setProperty("--vh", vis.h / 100 + "px"); };
-  place(); unfitVisible();
-  if (!("IntersectionObserver" in window)) return;
-  visIO = new IntersectionObserver(([e]) => { const r = e.intersectionRect;
-    if (r.height > 80) { vis.top = Math.max(0, r.top); vis.h = Math.min(r.height, innerHeight); } else { vis.top = 0; vis.h = innerHeight; }
-    place(); }, { threshold: Array.from({ length: 401 }, (_, i) => i / 400) });
-  visIO.observe(probe);
+  unfitVisible();
+  const vv = window.visualViewport;
+  const place = () => { const h = vv ? vv.height : innerHeight, top = vv ? vv.offsetTop : 0;
+    el.style.top = top + "px"; el.style.height = h + "px"; el.style.bottom = "auto"; document.documentElement.style.setProperty("--vh", h / 100 + "px"); };
+  place();
+  if (vv) { vv.addEventListener("resize", place); vv.addEventListener("scroll", place);
+    visIO = { disconnect() { vv.removeEventListener("resize", place); vv.removeEventListener("scroll", place); } }; }
 }
 function unfitVisible() { if (visIO) { visIO.disconnect(); visIO = null; } }
 
@@ -382,7 +406,7 @@ function openPost(id) {
     <div class="ap" id="ap"></div>
     <div class="nav"><button class="btn" id="prevP" ${idx ? "" : "disabled"}>‹ Post ${p.n - 1 || ""}</button><button class="btn" id="nextP" ${idx < POSTS.length - 1 ? "" : "disabled"}>Post ${p.n + 1 <= POSTS.length ? p.n + 1 : ""} ›</button></div>
   </article>`;
-  sh.hidden = false; document.body.style.overflow = "hidden"; fitVisible(sh);
+  sh.hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("modal"); fitVisible(sh);
   renderApproval();
   $("#close").onclick = closePost; $("#more").onclick = () => { $("#cap").classList.remove("clip"); $("#more").hidden = true; };
   $("#prevP").onclick = () => openPost(POSTS[idx - 1].id); $("#nextP").onclick = () => openPost(POSTS[idx + 1].id);
@@ -395,25 +419,12 @@ function openPost(id) {
   }
   $("#close").focus();
 }
-function closePost() { unfitVisible(); const v = $("#sheet video"); if (v) v.pause(); $("#sheet").hidden = true; $("#sheet").innerHTML = ""; document.body.style.overflow = ""; open = null; }
-function renderApproval() {
-  if (!open) return; const ap = $("#ap"); if (!ap) return; const r = reviews[open.id] || {}; const s = statusOf(open.id);
-  ap.innerHTML = `<div class="row">${chip(open.id)}<button class="btn ok" id="apOk">Approve post ${open.n}</button><button class="btn chg" id="apChg">Ask for a change</button></div>
-    <div id="apForm" ${s === "changes" ? "" : "hidden"}><label for="apNote"><small>What should change?</small></label><textarea id="apNote">${esc(r.note || "")}</textarea>
-    <div class="row" style="margin-top:8px"><button class="btn" id="apSave">Save change</button><span class="err" id="apErr"></span></div></div>`;
-  $("#apOk").onclick = () => save(open.id, { status: "approved", note: "" });
-  $("#apChg").onclick = () => { $("#apForm").hidden = false; $("#apNote").focus(); };
-  $("#apSave").onclick = () => save(open.id, { status: "changes", note: $("#apNote").value.trim() });
-}
-function save(id, body) {
-  if (body.status === "changes" && !body.note) { const err = $("#apErr"); if (err) err.textContent = "Write what should change first."; return; }
-  setReview(id, body);
-  if (body.status === "approved" && open) { const i = POSTS.indexOf(open); const ap = $("#ap"); if (ap && i < POSTS.length - 1) ap.insertAdjacentHTML("beforeend", `<button class="btn" id="goNext">Next: post ${POSTS[i + 1].n} ›</button>`); const g = $("#goNext"); if (g) g.onclick = () => openPost(POSTS[i + 1].id); }
-}
+function closePost() { unfitVisible(); const v = $("#sheet video"); if (v) v.pause(); $("#sheet").hidden = true; $("#sheet").innerHTML = ""; document.body.style.overflow = ""; document.body.classList.remove("modal", "typing"); open = null; }
+function renderApproval() { if (!open) return; const ap = $("#ap"); if (ap) ap.innerHTML = panel(open.id, "s"); }
 
 let sq = [], si = 0, timer = null, t0 = 0;
 const DUR = 5000;
-function openStories(list) { sq = list; si = 0; const v = $("#stv"); v.hidden = false; document.body.style.overflow = "hidden"; fitVisible(v); showStory(); $("#ring").classList.add("seen"); }
+function openStories(list) { sq = list; si = 0; const v = $("#stv"); v.hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("modal"); fitVisible(v); showStory(); $("#ring").classList.add("seen"); }
 function showStory() {
   clearInterval(timer); const s = STORIES.find((x) => x.n === sq[si]); const v = $("#stv");
   v.innerHTML = `<div class="frame" role="dialog" aria-modal="true" aria-label="Story ${si + 1} of ${sq.length}">${s.video ? `<video id="sv" src="${STORYVID[s.n]}" poster="${storyImg(s.n)}" autoplay muted playsinline></video>` : `<img src="${storyImg(s.n)}" alt="Story: ${esc(s.note)}">`}
@@ -426,7 +437,7 @@ function showStory() {
   timer = setInterval(() => { const f = sv && sv.duration ? sv.currentTime / sv.duration : (Date.now() - t0) / DUR; if (pb) pb.style.width = Math.min(100, f * 100) + "%"; if (f >= 1 || (sv && sv.ended)) step(1); }, 50);
 }
 function step(d) { si += d; if (si < 0) si = 0; if (si >= sq.length) return closeStories(); showStory(); }
-function closeStories() { unfitVisible(); clearInterval(timer); const v = $("#stv"); v.hidden = true; v.innerHTML = ""; document.body.style.overflow = ""; }
+function closeStories() { unfitVisible(); clearInterval(timer); const v = $("#stv"); v.hidden = true; v.innerHTML = ""; document.body.style.overflow = ""; if ($("#sheet").hidden) document.body.classList.remove("modal"); }
 
 function showTab(id) {
   document.querySelectorAll("[role=tab]").forEach((b) => b.setAttribute("aria-selected", String(b.id === id)));
@@ -434,9 +445,14 @@ function showTab(id) {
   try { localStorage.setItem("ffrev-tab", id); } catch (_) {}
 }
 document.addEventListener("click", (e) => {
+  const byId = (id) => document.getElementById(id);
   const okb = e.target.closest("[data-ok]"); if (okb) { setReview(okb.dataset.ok, { status: "approved", note: "" }); return; }
-  const chb = e.target.closest("[data-chg]"); if (chb) { const f = $("#lf-" + chb.dataset.chg); if (f) { f.hidden = false; $("#ln-" + chb.dataset.chg).focus(); } return; }
-  const svb = e.target.closest("[data-savechg]"); if (svb) { const k = svb.dataset.savechg; const note = $("#ln-" + k).value.trim(); if (!note) { $("#ln-" + k).focus(); return; } setReview(k, { status: "changes", note }); return; }
+  const chb = e.target.closest("[data-chg]"); if (chb) { const k = chb.dataset.chg, pre = chb.dataset.pre; const f = byId(pre + "f-" + k);
+    if (f) { f.hidden = false; const th = f.parentNode.querySelector(".thanks .row"); if (th) th.hidden = true; byId(pre + "n-" + k).focus(); } return; }
+  const svb = e.target.closest("[data-savechg]"); if (svb) { const k = svb.dataset.savechg; const ta = byId(svb.dataset.pre + "n-" + k); const note = ta.value.trim();
+    if (!note) { ta.placeholder = "Write what should change first, or send a voice note"; ta.focus(); return; } ta.blur(); setReview(k, { status: "changes", note }); return; }
+  const vb = e.target.closest("[data-voice]"); if (vb) { const k = vb.dataset.voice; const ta = byId(vb.dataset.pre + "n-" + k); const typed = ta ? ta.value.trim() : "";
+    setTimeout(() => setReview(k, { status: "changes", note: typed ? typed + " (plus a voice note on WhatsApp)" : VOICE }), 60); return; }
   if (e.target.id === "allTop") { approveAll(e.target); return; }
   const c = e.target.closest("[data-copy]");
   if (c) { const t = $("#" + c.dataset.copy).textContent;
@@ -451,6 +467,10 @@ document.addEventListener("click", (e) => {
   else if (t.getAttribute("role") === "tab") showTab(t.id);
 });
 $("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") closePost(); });
+document.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches("textarea")) { document.body.classList.add("typing");
+  setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 400); } });
+document.addEventListener("focusout", (e) => { if (e.target.matches && e.target.matches("textarea")) setTimeout(() => {
+  const a = document.activeElement; if (!a || !a.matches || !a.matches("textarea")) document.body.classList.remove("typing"); }, 150); });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (!$("#stv").hidden) closeStories(); else if (!$("#sheet").hidden) closePost(); }
   if (!$("#stv").hidden && (e.key === "ArrowRight" || e.key === "ArrowLeft")) step(e.key === "ArrowRight" ? 1 : -1);
