@@ -191,10 +191,20 @@ body.modal .sendbar, body.typing .sendbar { display: none; }
 .lf label { font-weight: 700; font-size: 14px; }
 .lf small { color: var(--muted); font-size: 12.5px; }
 .post { padding-bottom: 28px; }
+button.send { border: 0; cursor: pointer; font: inherit; font-weight: 800; }
+button.send:disabled { opacity: .7; }
+.voice.recording { background: var(--chg); border-color: var(--chg); color: #fff; }
+.recbox { display: grid; gap: 6px; }
+.recbox:empty { display: none; }
+.recbox audio { width: 100%; }
+.recerr { color: var(--chg); font-size: 13.5px; font-weight: 600; }
+.recok { color: var(--ok); font-size: 13.5px; font-weight: 600; }
+.testbar { background: #F7C948; color: #0B2638; text-align: center; font-weight: 700; padding: 8px 16px; font-size: 14px; }
 </style>
 </head>
 <body>
 
+<div class="testbar" id="testbar" hidden>Test mode: Send won't approve anything</div>
 <header class="band">
   <div class="wrap">
     <img src="media/logo.webp" alt="Fit and Finish Joinery">
@@ -202,7 +212,7 @@ body.modal .sendbar, body.typing .sendbar { display: none; }
     <p><b>Six weeks of posts, Mon 30 Nov to Sun 10 Jan.</b> <span id="countline"></span> Nothing goes out until you've approved it.</p>
     <div class="how">
       <div><b>Profile</b> shows your Instagram as it'll look: tap any post to swipe the pictures, play the reel and read the caption, or tap the round logo for the stories. <b>List</b> shows every post and story in date order, each with a View button.</div>
-      <span id="howapprove">Tap <b>Approve</b> or <b>Ask for a change</b> on each one, or approve them all at once. Then tap <b>Send to Justin</b> at the bottom: WhatsApp opens with your answers written out, ready to send.</span>
+      <span id="howapprove">Tap <b>Approve</b> or <b>Ask for a change</b> on each one, or approve them all at once. Then tap <b>Send my answers</b> at the bottom and they go straight to Justin.</span>
       <button class="allbtn" id="allTop">Approve all</button>
     </div>
   </div>
@@ -242,8 +252,8 @@ body.modal .sendbar, body.typing .sendbar { display: none; }
 <div class="stv" id="stv" hidden></div>
 <div class="sendbar" id="sendbar"><div class="wrap">
   <div class="tally" id="tally"></div>
-  <a class="send" id="send" href="#" target="_blank" rel="noopener">Send to Justin</a>
-  <div class="hint" id="hint">Opens WhatsApp with your answers. Press send there.</div>
+  <button class="send" id="send" type="button">Send my answers</button>
+  <div class="hint" id="hint">Sends your answers to Justin. Approved posts are booked in straight away.</div>
 </div></div>
 
 <script>
@@ -270,7 +280,7 @@ const ICON = {
   carousel: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>',
   pin: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg>'
 };
-const KEY = "ff-review-weeks1-6";
+const KEY = "ff-review-weeks1-6-v2";
 let reviews = {};
 try { reviews = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) { reviews = {}; }
 let canWrite = true;
@@ -295,12 +305,13 @@ function panel(k, pre) {
       <label for="${pre}n-${k}">What should change on ${L.toLowerCase()}?</label>
       <textarea id="${pre}n-${k}" placeholder="Type it here, or tap the microphone on your keyboard and say it">${esc(typed)}</textarea>
       <div class="row"><button class="btn ok" data-savechg="${k}" data-pre="${pre}">Save change</button>
-      <a class="btn voice" href="${voice}" target="_blank" rel="noopener" data-voice="${k}" data-pre="${pre}">🎤 Voice note instead</a></div>
-      <small><b>How the voice note works:</b> WhatsApp opens with a message to Justin. Press send, then hold the 🎤 microphone and say your change.</small></div>`;
+      <button class="btn voice" data-rec="${k}" data-pre="${pre}">${VOICES[k] ? "🎤 Record again" : "🎤 Record a voice note"}</button></div>
+      <div class="recbox" id="${pre}rb-${k}">${recHtml(k, pre)}</div>
+      <small>Tap Record, say your change, then tap Stop. The first time, your phone may ask to use the microphone: tap Allow.</small></div>`;
   let main;
-  if (s === "changes") main = `<div class="thanks"><b>✓ Thanks, your change is saved</b><span>${r.note === VOICE ? "You sent it as a voice note on WhatsApp." : "“" + esc(r.note) + "”"}</span><span>Justin gets it when you tap Send to Justin at the bottom.</span>
-      <div class="row">${view}<button class="linkbtn" data-chg="${k}" data-pre="${pre}">Add something or change it</button></div></div>`;
-  else if (s === "approved") main = `<div class="row">${view}<span class="chip ok">✓ Approved</span><button class="linkbtn" data-chg="${k}" data-pre="${pre}">Ask for a change instead</button></div>${next ? `<div class="row">${next}</div>` : ""}`;
+  if (s === "changes") main = `<div class="thanks"><b>✓ Thanks, your change is saved</b><span>${r.voice ? (r.note ? "“" + esc(r.note) + "” and a voice note" : "You recorded a voice note.") : "“" + esc(r.note) + "”"}</span><span>${r.sent ? "Sent to Justin." : "Justin gets it when you tap Send my answers at the bottom."}</span>
+      <div class="row">${view}${r.sent ? "" : `<button class="linkbtn" data-chg="${k}" data-pre="${pre}">Add something or change it</button>`}</div></div>`;
+  else if (s === "approved") main = `<div class="row">${view}<span class="chip ok">✓ Approved${r.sent ? ", booked in" : ""}</span>${r.sent ? "" : `<button class="linkbtn" data-chg="${k}" data-pre="${pre}">Ask for a change instead</button>`}</div>${next ? `<div class="row">${next}</div>` : ""}`;
   else main = `<div class="row">${view}<button class="btn ok" data-ok="${k}">${pre === "s" ? "Approve " + L.toLowerCase() : "Approve"}</button><button class="btn chg" data-chg="${k}" data-pre="${pre}">Ask for a change</button></div>`;
   return `<div class="pnl">${main}${form}</div>`;
 }
@@ -323,10 +334,67 @@ function message() {
   if (wp.length || ws.length) lines.push("", "⏳ Not checked yet: " + [wp.length ? "posts " + ranges(wp) : "", ws.length ? "stories " + ranges(ws) : ""].filter(Boolean).join("; "));
   return lines.join("\n");
 }
+const HOOK = "https://webwizardagency.app.n8n.cloud/webhook/client-post-approvals";
+const CLIENT = "fit-and-finish", TOKEN = "Cm3sRMWMtF5HCbd5bJ31rFhp", BATCH = "Weeks 1 to 6 (Mon 30 Nov to Sun 10 Jan)";
+const TEST = /[?&]test=1/.test(location.search);
+const VKEY = "ff-review-voice-";
+const VOICES = {};
+ALL.forEach((k) => { try { const v = localStorage.getItem(VKEY + k); if (v) VOICES[k] = JSON.parse(v); } catch (_) {} });
+function recHtml(k, pre) {
+  const v = VOICES[k]; if (!v) return "";
+  return `<audio controls src="data:${v.mime};base64,${v.b64}"></audio><button class="linkbtn" data-recdel="${k}" data-pre="${pre}">Delete voice note</button>`;
+}
+let rec = null, recTimer = null, recT0 = 0;
+function blobToB64(blob) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] || ""); fr.onerror = rej; fr.readAsDataURL(blob); }); }
+async function toggleRec(k, pre, btn) {
+  const box = document.getElementById(pre + "rb-" + k);
+  if (rec && rec.state === "recording") { rec.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    box.innerHTML = '<span class="recerr">Voice notes don\'t work in this browser. Open the page in Safari or Chrome (tap the share or ⋯ button, then Open in browser), or type your change instead.</span>'; return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (err) { box.innerHTML = '<span class="recerr">Your phone didn\'t allow the microphone. On an iPhone: tap aA in the address bar, then Website Settings, then Microphone: Allow. Or type your change instead.</span>'; return; }
+  const can = (t) => window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t);
+  const type = can("audio/mp4") ? "audio/mp4" : (can("audio/webm") ? "audio/webm" : "");
+  const chunks = [];
+  rec = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = async () => {
+    clearInterval(recTimer); stream.getTracks().forEach((t) => t.stop());
+    const blob = new Blob(chunks, { type: (rec && rec.mimeType) || type || "audio/mp4" });
+    rec = null; btn.classList.remove("recording");
+    if (blob.size < 1500) { btn.textContent = "🎤 Record a voice note"; box.innerHTML = '<span class="recerr">That was too short. Tap Record and try again.</span>'; return; }
+    const b64 = await blobToB64(blob);
+    VOICES[k] = { mime: (blob.type || "audio/mp4").split(";")[0], b64 };
+    try { localStorage.setItem(VKEY + k, JSON.stringify(VOICES[k])); } catch (_) {}
+    btn.textContent = "🎤 Record again"; box.innerHTML = recHtml(k, pre) + '<span class="recok">Voice note ready. Now tap Save change.</span>';
+  };
+  rec.start(); recT0 = Date.now(); btn.classList.add("recording"); btn.textContent = "■ Stop (0:00)";
+  recTimer = setInterval(() => { const s = Math.floor((Date.now() - recT0) / 1000); btn.textContent = "■ Stop (" + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + ")"; if (s >= 180 && rec) rec.stop(); }, 250);
+}
+function unsent() { return ALL.filter((k) => { const r = reviews[k]; return r && (r.status === "approved" || r.status === "changes") && !r.sent; }); }
+let sending = false;
+async function sendAnswers() {
+  const ks = unsent(), btn = $("#send"), hint = $("#hint");
+  if (!ks.length) { hint.textContent = ALL.some((k) => (reviews[k] || {}).sent) ? "Everything you've checked is already sent. Thanks!" : "Approve or ask for a change on at least one post first."; return; }
+  if (sending) return; sending = true; btn.disabled = true; btn.textContent = "Sending…";
+  const answers = ks.map((k) => { const r = reviews[k]; const a = { key: k, label: label(k), title: keyTitle(k), status: r.status, note: r.note || "" };
+    if (r.status === "changes" && r.voice && VOICES[k]) a.voice = VOICES[k]; return a; });
+  try {
+    const res = await fetch(HOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ client: CLIENT, token: TOKEN, batch: BATCH, test: TEST, answers }) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const now = new Date().toISOString();
+    ks.forEach((k) => { reviews[k].sent = true; reviews[k].sentAt = now; });
+    store(); renderAll();
+    const na = ks.filter((k) => reviews[k].status === "approved").length, nc = ks.length - na;
+    hint.innerHTML = "<b>✓ Sent to Justin.</b> " + (na ? na + " approved and booked in. " : "") + (nc ? nc + " change" + (nc === 1 ? "" : "s") + " for Justin to sort." : "") + (TEST ? " (Test mode: nothing was approved.)" : "");
+  } catch (err) {
+    hint.innerHTML = 'Couldn\'t send. Check your signal and tap Send again. Still stuck? <a href="https://wa.me/' + WA + '?text=' + encodeURIComponent(message()) + '" target="_blank" rel="noopener">Send them on WhatsApp instead</a>.';
+  } finally { sending = false; btn.disabled = false; btn.textContent = "Send my answers"; }
+}
 function renderBar() {
   const n = (st) => ALL.filter((k) => statusOf(k) === st).length;
   $("#tally").innerHTML = `<b>${n("approved")}</b> approved · <b>${n("changes")}</b> change${n("changes") === 1 ? "" : "s"} · <b>${n("waiting")}</b> to check (of ${ALL.length})`;
-  $("#send").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(message());
 }
 function store() { try { localStorage.setItem(KEY, JSON.stringify(reviews)); } catch (_) {} }
 function setReview(k, body) { reviews[k] = { ...body, at: new Date().toISOString() }; store(); document.body.classList.remove("typing"); renderAll(); }
@@ -448,13 +516,15 @@ function showTab(id) {
 }
 document.addEventListener("click", (e) => {
   const byId = (id) => document.getElementById(id);
+  if (e.target.closest("#send")) { sendAnswers(); return; }
   const okb = e.target.closest("[data-ok]"); if (okb) { setReview(okb.dataset.ok, { status: "approved", note: "" }); return; }
   const chb = e.target.closest("[data-chg]"); if (chb) { const k = chb.dataset.chg, pre = chb.dataset.pre; const f = byId(pre + "f-" + k);
     if (f) { f.hidden = false; const th = f.parentNode.querySelector(".thanks .row"); if (th) th.hidden = true; byId(pre + "n-" + k).focus(); } return; }
   const svb = e.target.closest("[data-savechg]"); if (svb) { const k = svb.dataset.savechg; const ta = byId(svb.dataset.pre + "n-" + k); const note = ta.value.trim();
-    if (!note) { ta.placeholder = "Write what should change first, or send a voice note"; ta.focus(); return; } ta.blur(); setReview(k, { status: "changes", note }); return; }
-  const vb = e.target.closest("[data-voice]"); if (vb) { const k = vb.dataset.voice; const ta = byId(vb.dataset.pre + "n-" + k); const typed = ta ? ta.value.trim() : "";
-    setTimeout(() => setReview(k, { status: "changes", note: typed ? typed + " (plus a voice note on WhatsApp)" : VOICE }), 60); return; }
+    if (!note && !VOICES[k]) { ta.placeholder = "Write what should change first, or record a voice note"; ta.focus(); return; } ta.blur(); setReview(k, { status: "changes", note, voice: !!VOICES[k] }); return; }
+  const rb = e.target.closest("[data-rec]"); if (rb) { toggleRec(rb.dataset.rec, rb.dataset.pre, rb); return; }
+  const dl = e.target.closest("[data-recdel]"); if (dl) { const k = dl.dataset.recdel; delete VOICES[k]; try { localStorage.removeItem(VKEY + k); } catch (_) {}
+    const box = byId(dl.dataset.pre + "rb-" + k); if (box) box.innerHTML = ""; const rbtn = document.querySelector('[data-rec="' + k + '"][data-pre="' + dl.dataset.pre + '"]'); if (rbtn) rbtn.textContent = "🎤 Record a voice note"; return; }
   if (e.target.id === "allTop") { approveAll(e.target); return; }
   const c = e.target.closest("[data-copy]");
   if (c) { const t = $("#" + c.dataset.copy).textContent;
@@ -479,7 +549,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 function renderAll() { renderGrid(); renderList(); renderApproval(); renderBar(); }
-renderProfile(); renderKit(); renderAll();
+renderProfile(); renderKit(); renderAll(); if (TEST) $("#testbar").hidden = false;
 try { const tab = localStorage.getItem("ffrev-tab"); if (tab === "t-order" || tab === "t-kit") showTab(tab); } catch (_) {}
 function fromHash() { const h = location.hash.slice(1); if (h && POSTS.some((p) => p.id === h)) { showTab("t-profile"); openPost(h); } }
 fromHash(); addEventListener("hashchange", fromHash);
