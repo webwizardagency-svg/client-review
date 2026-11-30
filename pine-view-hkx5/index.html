@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1E3324">
+<title>Pine View Carpentry posts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Cinzel:wght@600&display=swap">
+<style>
+/* Pine View Carpentry: phone-first review page for Owen Murray (Web Wizard, Mon 30 Nov 2026).
+   Forest brand band, then a phone-width column that looks like his Instagram profile; posts open in a phone-style sheet.
+   He taps Approve / Ask for a change, then Send to Justin opens WhatsApp with his answers written out. Built by build.py. */
+:root {
+  --bg: #EEF0EA; --surface: #FFFFFF; --fg: #16201A; --muted: #5F6A62; --line: #D9DED6; --tile: #D3D9D0;
+  --forest: #1E3324; --forest-fg: #F7F2E8; --forest-muted: #B9C2B4; --gold: #B98A3A; --gold-hi: #D3A85A;
+  --link: #2F5A3A; --overlay: rgba(10,16,12,.74);
+  --ok: #1E7A49; --ok-bg: #E2F1E7; --chg: #A3461C; --chg-bg: #F8E6DC; --wait: #6A6F68; --wait-bg: #ECEDEA;
+  --display: "Yeseva One", Georgia, "Times New Roman", serif;
+  --label: "Cinzel", Georgia, serif;
+  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1310; --surface: #161D18; --fg: #EDF0EA; --muted: #9BA79E; --line: #2A332D; --tile: #222B25;
+  --gold: #D3A85A; --link: #9CCBA8; --overlay: rgba(0,0,0,.8);
+  --ok: #4FB97E; --ok-bg: #16301F; --chg: #E9895B; --chg-bg: #3A2015; --wait: #A3A9A1; --wait-bg: #242A26; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0E1310; --surface: #161D18; --fg: #EDF0EA; --muted: #9BA79E; --line: #2A332D; --tile: #222B25;
+  --gold: #D3A85A; --link: #9CCBA8; --overlay: rgba(0,0,0,.8);
+  --ok: #4FB97E; --ok-bg: #16301F; --chg: #E9895B; --chg-bg: #3A2015; --wait: #A3A9A1; --wait-bg: #242A26; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { background: var(--bg); color: var(--fg); }
+body { font: 15px/1.45 var(--ui); margin: 0; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--forest); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 2px; }
+.wrap { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.band { background: var(--forest); color: var(--forest-fg); }
+.band .wrap { padding-block: 22px 20px; display: grid; gap: 12px; }
+.band .logo { height: 46px; width: auto; }
+.band h1 { font: 400 clamp(26px, 6.5vw, 36px)/1.1 var(--display); margin: 0; text-wrap: balance; }
+.band p { margin: 0; color: var(--forest-muted); max-width: 66ch; }
+.band p b { color: var(--forest-fg); font-weight: 600; }
+.how { display: grid; gap: 8px; padding: 12px 14px; border-left: 3px solid var(--gold-hi); background: rgba(255,255,255,.06); max-width: 700px; font-size: 14.5px; color: var(--forest-fg); }
+.how span { color: var(--forest-muted); }
+.how span b { color: var(--forest-fg); }
+.allbtn { justify-self: start; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--gold-hi); color: #1E3324; font-weight: 800; cursor: pointer; }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs .wrap::-webkit-scrollbar { display: none; }
+.tabs button { border: 0; background: none; padding: 14px 12px 12px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--gold); }
+main { padding-block: 22px 170px; }
+
+.phone { max-width: 470px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.prof { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 14px 18px; align-items: center; padding: 18px 16px 6px; }
+.ring { width: 90px; height: 90px; border-radius: 50%; padding: 3px; background: conic-gradient(from 210deg, #C9902F, #E8C47A, #C9902F); border: 0; cursor: pointer; }
+.ring.seen { background: var(--line); }
+.ring span { display: block; width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--surface); overflow: hidden; }
+.ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.handle { font-weight: 700; font-size: 18px; overflow-wrap: anywhere; }
+.stats { display: flex; gap: 18px; font-size: 14px; color: var(--muted); }
+.stats b { color: var(--fg); }
+.bio { padding: 4px 16px 0; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+.bio .nm { font-weight: 700; }
+.bio .cat { color: var(--muted); }
+.bio a { color: var(--link); font-weight: 600; text-decoration: none; }
+.hl { display: flex; gap: 16px; padding: 14px 16px 12px; overflow-x: auto; scrollbar-width: none; }
+.hl button { border: 0; background: none; padding: 0; display: grid; gap: 6px; justify-items: center; cursor: pointer; font-size: 12px; }
+.hl i { width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--line); padding: 3px; display: block; }
+.hl i img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.gtabs { display: flex; border-top: 1px solid var(--line); }
+.gtabs span { flex: 1; text-align: center; padding: 10px 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.gtabs span.on { color: var(--fg); box-shadow: inset 0 1px 0 var(--fg); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2px; }
+.tile { position: relative; aspect-ratio: 3 / 4; max-width: 100%; border: 0; padding: 0; background: var(--tile); cursor: pointer; overflow: hidden; }
+.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile .ic { position: absolute; top: 7px; right: 7px; width: 18px; height: 18px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.tile .n { position: absolute; left: 6px; top: 6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: rgba(12,18,14,.78); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.tile .st { position: absolute; right: 6px; bottom: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; }
+.tile .st.ok { background: #1E7A49; } .tile .st.chg { background: #A3461C; }
+.note { max-width: 470px; margin: 12px auto 0; font-size: 13.5px; color: var(--muted); text-align: center; }
+
+.list { max-width: 760px; margin: 0 auto; display: grid; gap: 22px; }
+.lead { margin: 0; font-size: 14px; color: var(--muted); }
+.week h2 { font: 400 22px/1.15 var(--display); margin: 0 0 10px; }
+.items { display: grid; gap: 10px; }
+.item { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.item .th { width: 76px; aspect-ratio: 4/5; border-radius: 8px; overflow: hidden; background: var(--tile); border: 0; padding: 0; cursor: pointer; }
+.item .th.story { aspect-ratio: 9/16; }
+.item .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.item .meta { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.item .top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.item .top b { font-size: 16px; }
+.item .when { font-size: 13px; color: var(--muted); }
+.item .cap { font-size: 13.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.kind { font: 600 11.5px/1 var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 11px; font-size: 12px; font-weight: 700; }
+.chip.ok { color: var(--ok); background: var(--ok-bg); } .chip.chg { color: var(--chg); background: var(--chg-bg); } .chip.wait { color: var(--wait); background: var(--wait-bg); }
+
+.kit { max-width: 760px; margin: 0 auto; display: grid; gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.card h2 { font: 400 20px/1.2 var(--display); margin: 0; }
+.card p { margin: 0; color: var(--muted); }
+.pics { display: grid; grid-template-columns: 140px minmax(0,1fr); gap: 16px; align-items: center; }
+@media (max-width: 560px) { .pics { grid-template-columns: minmax(0,1fr); } }
+.pp { width: 140px; max-width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+.pp img, .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cv { width: 100%; aspect-ratio: 1640 / 624; border-radius: 8px; overflow: hidden; }
+.lbl { font: 600 11.5px/1 var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.txt { margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.5 var(--ui); }
+
+.btn { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; cursor: pointer; }
+.btn.ok { background: #1E7A49; border-color: #1E7A49; color: #fff; }
+.btn.chg { background: var(--surface); border-color: var(--chg); color: var(--chg); }
+.btn:disabled { opacity: .5; cursor: default; }
+.pnl { display: grid; gap: 10px; }
+.pnl .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.thanks { display: grid; gap: 4px; padding: 12px 14px; border-radius: 10px; background: var(--ok-bg); color: var(--fg); font-size: 14.5px; overflow-wrap: anywhere; }
+.thanks.c { background: var(--chg-bg); }
+.thanks b { color: var(--ok); }
+.thanks.c b { color: var(--chg); }
+.thanks span { color: var(--muted); }
+.linkbtn { border: 0; background: none; padding: 8px 2px; color: var(--link); font-weight: 700; text-decoration: underline; cursor: pointer; }
+.lf { display: grid; gap: 8px; }
+.lf label { font-weight: 700; font-size: 14px; }
+.lf textarea { width: 100%; min-height: 84px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 16px/1.4 var(--ui); resize: vertical; }
+.lf small { color: var(--muted); font-size: 12.5px; }
+
+.sheet { position: fixed; inset: 0; z-index: 30; background: var(--overlay); display: grid; place-items: start center; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.post { width: min(470px, 100%); background: var(--surface); min-height: 100%; }
+@media (min-width: 520px) { .sheet { padding-block: 28px; } .post { min-height: 0; border-radius: 14px; overflow: hidden; } }
+.ph { display: flex; align-items: center; gap: 10px; padding: 10px 12px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); }
+.av { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex: none; }
+.av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph .who { display: grid; line-height: 1.2; min-width: 0; }
+.ph .who b { font-size: 14px; }
+.ph .who span { font-size: 12.5px; color: var(--muted); }
+.x { margin-left: auto; border: 0; background: var(--bg); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 22px; line-height: 1; flex: none; }
+.media { position: relative; background: #000; }
+.slides { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.slides::-webkit-scrollbar { display: none; }
+.slides img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; scroll-snap-align: start; }
+.count { position: absolute; top: 10px; right: 10px; padding: 3px 9px; border-radius: 12px; background: rgba(12,18,14,.72); color: #fff; font-size: 12.5px; font-weight: 700; }
+.arrow { position: absolute; top: 50%; translate: 0 -50%; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.88); color: #111; cursor: pointer; font-size: 20px; display: grid; place-items: center; }
+.arrow.l { left: 8px; } .arrow.r { right: 8px; }
+.dots { display: flex; justify-content: center; gap: 5px; padding: 10px 0 0; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--gold); }
+.cap2 { padding: 10px 14px 4px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); white-space: pre-line; overflow-wrap: anywhere; font-size: 14.5px; }
+.cap2 b { font-weight: 700; }
+.cap2 .tag { color: var(--link); }
+.cap2.clip { max-height: 7.4em; overflow: hidden; }
+.more { border: 0; background: none; color: var(--muted); padding: 4px 14px 8px; cursor: pointer; font-size: 14px; min-height: 36px; }
+.sched { padding: 4px 14px 10px; font-size: 12.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.ap { border-top: 1px solid var(--line); padding: 12px 14px 14px; display: grid; gap: 10px; }
+.nav { display: flex; justify-content: space-between; gap: 8px; padding: 0 14px 18px; }
+
+.stv { position: fixed; inset: 0; z-index: 40; background: #000; display: flex; align-items: center; justify-content: center; }
+.stv .frame { position: relative; height: 100%; max-height: 100%; aspect-ratio: 9/16; max-width: 100%; }
+.stv img { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+.bars { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 10px; right: 10px; display: flex; gap: 3px; }
+.bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); overflow: hidden; }
+.bars i b { display: block; height: 100%; width: 0; background: #fff; }
+.bars i.done b { width: 100%; }
+.sth { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 22px); left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 13.5px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.sth .av { width: 30px; height: 30px; }
+.sth button { margin-left: auto; border: 0; background: rgba(0,0,0,.35); color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 22px; cursor: pointer; }
+.zone { position: absolute; top: 70px; bottom: 0; width: 35%; border: 0; background: none; cursor: pointer; }
+.zone.l { left: 0; } .zone.r { right: 0; width: 65%; }
+.stcap { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); color: #fff; font-size: 13px; text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+
+.sendbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(6,16,24,.12); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.sendbar .wrap { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 12px; align-items: center; padding-block: 10px; }
+.sendbar .tally { font-size: 13.5px; color: var(--muted); }
+.sendbar .tally b { color: var(--fg); }
+.send { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border-radius: 10px; background: #1E7A49; color: #fff; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.sendbar .hint { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+body.modal .sendbar, body.typing .sendbar { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <img class="logo" src="media/logo.png" alt="Pine View Carpentry">
+    <h1>Your Facebook &amp; Instagram posts</h1>
+    <p><b>12 posts and 6 stories, made from your own job photos.</b> Plus your profile picture, Facebook cover and bio. Nothing goes out until you're happy with it.</p>
+    <div class="how">
+      <div><b>Tap any post</b> to see it as it'll look on Instagram: swipe the pictures and read the caption. <b>Tap the round logo</b> to watch the stories.</div>
+      <span>Tap <b>Approve</b> or <b>Ask for a change</b> on each one, or approve them all at once. Then tap <b>Send to Justin</b> at the bottom: WhatsApp opens with your answers written out, ready to send.</span>
+      <button class="allbtn" id="allTop">Approve all</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Views"><div class="wrap" role="tablist">
+  <button role="tab" id="t-profile" aria-selected="true" aria-controls="v-profile">Profile</button>
+  <button role="tab" id="t-order" aria-selected="false" aria-controls="v-order">Post by post</button>
+  <button role="tab" id="t-kit" aria-selected="false" aria-controls="v-kit">Picture, cover &amp; bio</button>
+</div></nav>
+
+<main class="wrap">
+  <section id="v-profile" role="tabpanel" aria-labelledby="t-profile">
+    <div class="phone">
+      <div class="prof">
+        <button class="ring" id="ring" aria-label="Watch the stories"><span><img src="media/profile.jpg" alt=""></span></button>
+        <div style="display:grid;gap:8px;min-width:0">
+          <div class="handle" id="handle"></div>
+          <div class="stats"><span><b id="npost"></b> posts</span><span><b id="nstory"></b> stories</span></div>
+        </div>
+      </div>
+      <div class="bio" id="bio"></div>
+      <div class="hl" id="hl"></div>
+      <div class="gtabs"><span class="on">Posts</span><span>Reels</span><span>Tagged</span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <p class="note">Pinned posts first, then newest first: how your grid will look once all 12 are up.</p>
+  </section>
+  <section id="v-order" role="tabpanel" aria-labelledby="t-order" hidden>
+    <div class="list" id="list"></div>
+  </section>
+  <section id="v-kit" role="tabpanel" aria-labelledby="t-kit" hidden>
+    <div class="kit" id="kit"></div>
+  </section>
+</main>
+
+<div class="sheet" id="sheet" hidden></div>
+<div class="stv" id="stv" hidden></div>
+<div class="sendbar" id="sendbar"><div class="wrap">
+  <div class="tally" id="tally"></div>
+  <a class="send" id="send" href="#" target="_blank" rel="noopener">Send to Justin</a>
+  <div class="hint" id="hint">Opens WhatsApp with your answers. Press send there.</div>
+</div></div>
+
+<script>
+(function () {
+"use strict";
+const KEY = "pv-review-batch1", WA = "447577788449", VER = "11301241";
+const POSTS = [{"id": "P01", "n": 1, "title": "Meet Owen", "caption": "Hi, I'm Owen, the carpenter behind Pine View Carpentry.\n\nI've been on the tools for 16 years. Cut roofs, first and second fix, garden rooms, fitted wardrobes, bespoke joinery and flooring. Basically anything carpentry.\n\nPeople I've worked for say I'm friendly, fair on price and the work's good quality. That's how I want every job to go.\n\nGot a job in mind? Send me a message with a photo and I'll get back to you with a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": true, "slides": 3, "week": 1, "day": "Monday", "order": 0}, {"id": "P02", "n": 2, "title": "Cut roofs, pitched on site", "caption": "Cut roofs, pitched on site.\n\nNo factory trusses here. Every rafter is measured and cut on site to fit the building.\n\nSwipe to see these ones go up.\n\nNew roof, extension roof or garage roof coming up? Message me for a free quote.", "tags": "#cutroof #roofcarpentry #carpenter #carpentry #hampshire", "pin": false, "slides": 4, "week": 1, "day": "Wednesday", "order": 2}, {"id": "P03", "n": 3, "title": "FAQ: How much will it cost?", "caption": "How much will it cost? It's the first thing everyone asks, and fair enough.\n\nEvery job is different, so I don't guess. I come out, measure up and send you a quote.\n\nA 30% deposit books your date and the rest is paid when the job's finished. Bigger jobs are split into stages.\n\nMessage me with a photo of the job for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": false, "slides": 4, "week": 1, "day": "Friday", "order": 4}, {"id": "P04", "n": 4, "title": "Wall panelling, before and after", "caption": "Wall panelling, before and after.\n\nFitted, filled and ready for paint, then finished off with a new floor. Swipe for a closer look.\n\nPanelling, skirting, architrave and doors: message me for a free quote.", "tags": "#wallpanelling #panelling #secondfix #carpentry #hampshire", "pin": false, "slides": 3, "week": 1, "day": "Sunday", "order": 6}, {"id": "P05", "n": 5, "title": "Garden buildings, frame to finished", "caption": "Garden buildings, built from the frame up.\n\nSwipe to see one go from a bare timber frame to clad and roofed, plus a smaller garden room on another job.\n\nThinking about a garden room, home office or workshop? Message me for a free quote.", "tags": "#gardenroom #gardenbuilding #timberframe #carpentry #hampshire", "pin": false, "slides": 7, "week": 2, "day": "Monday", "order": 7}, {"id": "P06", "n": 6, "title": "FAQ: When can you start?", "caption": "When can you start? It depends on how busy the diary is.\n\nWhen I come out to measure up, I'll give you a start date. If you've got a job planned for the new year, get in touch now and I'll get you in the diary.\n\nMessage me with a photo of the job for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": false, "slides": 3, "week": 2, "day": "Wednesday", "order": 9}, {"id": "P07", "n": 7, "title": "Made to fit awkward spaces", "caption": "Made to fit the space you've actually got.\n\nSloping ceilings, under the stairs, alcoves. Shop-bought furniture never quite fits, so I build it to measure.\n\nThese fitted wardrobes run right down under a sloping ceiling, with open shelves at the low end. Swipe to see.\n\nMessage me for a free quote.", "tags": "#fittedwardrobes #bespokejoinery #joinery #carpentry #hampshire", "pin": false, "slides": 3, "week": 2, "day": "Friday", "order": 11}, {"id": "P08", "n": 8, "title": "New floors", "caption": "New floors, laid and finished. Swipe through the rooms.\n\nFlooring is often the last job in a room and the one you notice every day, so it's worth doing right.\n\nMessage me for a free quote.", "tags": "#flooring #floorfitting #carpenter #carpentry #hampshire", "pin": false, "slides": 4, "week": 2, "day": "Sunday", "order": 13}, {"id": "P09", "n": 9, "title": "What's in a cut roof?", "caption": "What's actually in a cut roof? Here are the main parts, named.\n\nA cut roof is built on site from loose timber instead of factory-made trusses. It takes more skill, but the roof fits the building exactly and leaves the loft space open.\n\nSwipe through, and send me a message if you've got a roof or extension coming up.", "tags": "#cutroof #roofcarpentry #carpentry #joinery #hampshire", "pin": false, "slides": 7, "week": 3, "day": "Monday", "order": 14}, {"id": "P10", "n": 10, "title": "FAQ: How long will it take?", "caption": "How long will it take? Honestly, it depends on the job. A pair of alcove units isn't the same as a new roof.\n\nWhen I come out to measure up, I'll tell you how long yours will take, so you can plan around it.\n\nMessage me with a photo of the job for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": false, "slides": 3, "week": 3, "day": "Wednesday", "order": 16}, {"id": "P11", "n": 11, "title": "First fix: a big roof under cover", "caption": "A big one. A new roof going up under a full scaffold wrap.\n\nFirst fix is the structure everything else hangs off, so it has to be right: roofs, joists, stud walls.\n\nBuilders and homeowners, if you've got first fix work coming up, message me for a free quote.", "tags": "#firstfix #roofcarpentry #carpenter #carpentry #hampshire", "pin": false, "slides": 3, "week": 3, "day": "Friday", "order": 18}, {"id": "P12", "n": 12, "title": "How it works", "caption": "Here's how it works with Pine View Carpentry.\n\n1. Send me a message with a photo of the job.\n2. I come out, measure up and send you a quote.\n3. A 30% deposit books your date. The rest is paid when it's finished.\n\nCut roofs, first and second fix, garden rooms, fitted wardrobes, bespoke joinery and flooring. Based in Headley Down, Hampshire.\n\nMessage me for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": true, "slides": 3, "week": 3, "day": "Sunday", "order": 20}];
+const STORIES = [{"id": "S01", "n": 1, "note": "Hi, I'm Owen", "week": 1, "day": "Monday", "order": 0}, {"id": "S02", "n": 2, "note": "Roof going up", "week": 1, "day": "Wednesday", "order": 2}, {"id": "S03", "n": 3, "note": "Panelling, done", "week": 1, "day": "Sunday", "order": 6}, {"id": "S04", "n": 4, "note": "Built to fit", "week": 2, "day": "Wednesday", "order": 9}, {"id": "S05", "n": 5, "note": "Frame up", "week": 3, "day": "Monday", "order": 14}, {"id": "S06", "n": 6, "note": "Free quotes", "week": 3, "day": "Friday", "order": 18}];
+const HIGHLIGHTS = [["Roofs", ["S02", "S05"]], ["Joinery", ["S03", "S04"]], ["About", ["S01", "S06"]]];
+const KIT = {"handle": "pine_view_carpentry", "name": "Pine View Carpentry | Carpenter", "category": "Carpenter", "bio": "Carpenter · 16 years on the tools\nCut roofs · garden rooms · fitted wardrobes\nFirst & second fix · flooring\nHeadley Down, Hampshire · free quotes 👇", "link": "pineviewcarpentry.co.uk", "fb_intro": "Carpenter in Headley Down, Hampshire. Cut roofs, garden rooms, fitted wardrobes. Free quotes."};
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const slide = (p, i) => `media/${p.id}_${i}.jpg?v=${VER}`;
+const storyImg = (id) => `media/${id}.jpg?v=${VER}`;
+const AV = "media/profile.jpg";
+const when = (x, t) => `Week ${x.week}, ${x.day}, ${t}`;
+const ICON = {
+  carousel: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>',
+  pin: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg>'
+};
+
+// ---- answers, kept on his phone until he sends them ----
+let reviews = {};
+try { reviews = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) { reviews = {}; }
+const ALL = [...POSTS.map((p) => p.id), ...STORIES.map((s) => s.id), "KIT"];
+const isStory = (k) => /^S\d+$/.test(k);
+const label = (k) => k === "KIT" ? "Profile picture, cover and bio" : isStory(k) ? "Story " + STORIES.find((s) => s.id === k).n : "Post " + POSTS.find((p) => p.id === k).n;
+const statusOf = (k) => { const r = reviews[k]; return r && (r.status === "approved" || r.status === "changes") ? r.status : "waiting"; };
+const chip = (k) => { const s = statusOf(k); return s === "approved" ? '<span class="chip ok">Approved</span>' : s === "changes" ? '<span class="chip chg">Change asked</span>' : '<span class="chip wait">To check</span>'; };
+function store() { try { localStorage.setItem(KEY, JSON.stringify(reviews)); } catch (_) {} }
+function setReview(k, body) { reviews[k] = { ...body, at: new Date().toISOString() }; store(); document.body.classList.remove("typing"); renderAll(); }
+
+function panel(k, pre) {
+  const r = reviews[k] || {}, s = statusOf(k), L = label(k);
+  const view = pre === "l" ? (isStory(k) ? `<button class="btn" data-story="${k}">View story</button>` : `<button class="btn" data-post="${k}">View post</button>`) : "";
+  let next = "";
+  if (pre === "s" && s !== "waiting") { const i = POSTS.findIndex((p) => p.id === k); if (i > -1 && i < POSTS.length - 1) next = `<button class="btn" data-post="${POSTS[i + 1].id}">Next: post ${POSTS[i + 1].n} ›</button>`; }
+  const form = `<div class="lf" id="${pre}f-${k}" hidden>
+      <label for="${pre}n-${k}">What should change${k === "KIT" ? "" : " on " + L.toLowerCase()}?</label>
+      <textarea id="${pre}n-${k}" placeholder="Type it here, or tap the microphone on your keyboard and say it">${esc(r.status === "changes" ? r.note || "" : "")}</textarea>
+      <div class="row"><button class="btn ok" data-savechg="${k}" data-pre="${pre}">Save change</button><button class="linkbtn" data-cancel="${k}" data-pre="${pre}">Cancel</button></div></div>`;
+  let main;
+  if (s === "changes") main = `<div class="thanks c"><b>✓ Change saved</b><span>“${esc(r.note)}”</span><span>Justin gets it when you tap Send to Justin at the bottom.</span></div>
+      <div class="row" id="${pre}r-${k}">${view}<button class="linkbtn" data-chg="${k}" data-pre="${pre}">Edit the change</button><button class="linkbtn" data-ok="${k}">Approve it instead</button></div>${next ? `<div class="row">${next}</div>` : ""}`;
+  else if (s === "approved") main = `<div class="row" id="${pre}r-${k}">${view}<span class="chip ok">✓ Approved</span><button class="linkbtn" data-chg="${k}" data-pre="${pre}">Ask for a change instead</button></div>${next ? `<div class="row">${next}</div>` : ""}`;
+  else main = `<div class="row" id="${pre}r-${k}">${view}<button class="btn ok" data-ok="${k}">${pre === "s" ? "Approve " + L.toLowerCase() : "Approve"}</button><button class="btn chg" data-chg="${k}" data-pre="${pre}">Ask for a change</button></div>`;
+  return `<div class="pnl">${main}${form}</div>`;
+}
+function ranges(nums) {
+  const out = []; let a = null, b = null;
+  nums.sort((x, y) => x - y).forEach((n) => { if (a === null) { a = b = n; } else if (n === b + 1) { b = n; } else { out.push(a === b ? "" + a : a + "-" + b); a = b = n; } });
+  if (a !== null) out.push(a === b ? "" + a : a + "-" + b);
+  return out.join(", ");
+}
+function message() {
+  const part = (st) => {
+    const ps = POSTS.filter((p) => statusOf(p.id) === st).map((p) => p.n), ss = STORIES.filter((s) => statusOf(s.id) === st).map((s) => s.n);
+    return [ps.length ? (ps.length === POSTS.length ? "all posts" : "post" + (ps.length > 1 ? "s " : " ") + ranges(ps)) : "",
+            ss.length ? (ss.length === STORIES.length ? "all stories" : "stor" + (ss.length > 1 ? "ies " : "y ") + ranges(ss)) : "",
+            statusOf("KIT") === st ? "profile picture, cover and bio" : ""].filter(Boolean).join("; ");
+  };
+  const lines = ["Pine View posts:"];
+  if (ALL.every((k) => statusOf(k) === "approved")) lines.push("✅ All approved");
+  else if (part("approved")) lines.push("✅ Approved: " + part("approved"));
+  const ch = ALL.filter((k) => statusOf(k) === "changes");
+  if (ch.length) { lines.push("", "✏️ Changes:"); ch.forEach((k) => lines.push(label(k) + ": " + (reviews[k].note || ""))); }
+  if (part("waiting")) lines.push("", "⏳ Not checked yet: " + part("waiting"));
+  return lines.join("\n");
+}
+function renderBar() {
+  const n = (st) => ALL.filter((k) => statusOf(k) === st).length;
+  $("#tally").innerHTML = `<b>${n("approved")}</b> approved · <b>${n("changes")}</b> change${n("changes") === 1 ? "" : "s"} · <b>${n("waiting")}</b> to check (of ${ALL.length})`;
+  $("#send").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(message());
+}
+let allArmed = false;
+function approveAll(btn) {
+  const left = ALL.filter((k) => statusOf(k) === "waiting").length;
+  if (!left) { btn.textContent = "All checked ✓"; setTimeout(() => { btn.textContent = "Approve all"; }, 2000); return; }
+  if (!allArmed) { allArmed = true; btn.textContent = "Tap again to approve all " + left; setTimeout(() => { allArmed = false; btn.textContent = "Approve all"; }, 4000); return; }
+  allArmed = false; ALL.forEach((k) => { if (statusOf(k) === "waiting") reviews[k] = { status: "approved", note: "", at: new Date().toISOString() }; });
+  store(); renderAll(); btn.textContent = "All approved ✓"; $("#hint").innerHTML = "<b>Now tap Send to Justin.</b> WhatsApp opens with your answers. Press send there.";
+  setTimeout(() => { btn.textContent = "Approve all"; }, 2500);
+}
+
+// ---- views ----
+function renderProfile() {
+  $("#handle").textContent = KIT.handle;
+  $("#bio").innerHTML = `<span class="nm">${esc(KIT.name)}</span>\n<span class="cat">${esc(KIT.category)}</span>\n${esc(KIT.bio)}\n<a href="https://${KIT.link}" target="_blank" rel="noopener">${esc(KIT.link)}</a>`;
+  $("#npost").textContent = POSTS.length; $("#nstory").textContent = STORIES.length;
+  $("#hl").innerHTML = HIGHLIGHTS.map(([name, ids], i) => `<button data-hl="${i}"><i><img src="${storyImg(ids[0])}" alt=""></i>${esc(name)}</button>`).join("");
+}
+function renderGrid() {
+  const order = [...POSTS.filter((p) => p.pin).reverse(), ...POSTS.filter((p) => !p.pin).reverse()];
+  $("#grid").innerHTML = order.map((p) => { const s = statusOf(p.id);
+    return `<button class="tile" data-post="${p.id}" aria-label="Post ${p.n}: ${esc(p.title)}"><img src="${slide(p, 1)}" alt="" loading="lazy">${p.pin ? ICON.pin : p.slides > 1 ? ICON.carousel : ""}<span class="n">${p.n}</span>${s === "approved" ? '<span class="st ok">✓</span>' : s === "changes" ? '<span class="st chg">!</span>' : ""}</button>`; }).join("");
+}
+function renderList() {
+  const weeks = [];
+  [...POSTS.map((p) => ({ t: "p", x: p })), ...STORIES.map((s) => ({ t: "s", x: s }))]
+    .sort((a, b) => a.x.order - b.x.order || (a.t === "s" ? -1 : 1)).forEach((r) => {
+      let g = weeks.find((k) => k.w === r.x.week); if (!g) weeks.push(g = { w: r.x.week, rows: [] }); g.rows.push(r);
+    });
+  $("#list").innerHTML = `<p class="lead">Posts go out at 7pm and stories at midday, 4 posts and 2 stories a week.</p>` + weeks.map((g) => `<section class="week"><h2>Week ${g.w}</h2><div class="items">${g.rows.map((r) => r.t === "p"
+    ? `<div class="item"><button class="th" data-post="${r.x.id}" aria-label="Open post ${r.x.n}"><img src="${slide(r.x, 1)}" alt="" loading="lazy"></button>
+        <div class="meta"><div class="top"><span class="kind">Post ${r.x.n} · ${r.x.slides} pictures</span>${chip(r.x.id)}</div>
+        <b>${esc(r.x.title)}</b><span class="when">${esc(r.x.day)}, 7pm · Instagram + Facebook${r.x.pin ? " · pinned" : ""}</span>
+        <span class="cap">${esc(r.x.caption.split("\n")[0])}</span>${panel(r.x.id, "l")}</div></div>`
+    : `<div class="item"><button class="th story" data-story="${r.x.id}" aria-label="Open story ${r.x.n}"><img src="${storyImg(r.x.id)}" alt="" loading="lazy"></button>
+        <div class="meta"><div class="top"><span class="kind">Story ${r.x.n}</span>${chip(r.x.id)}</div><b>${esc(r.x.note)}</b><span class="when">${esc(r.x.day)}, midday · Instagram + Facebook stories</span>${panel(r.x.id, "l")}</div></div>`).join("")}</div></section>`).join("");
+}
+function renderKit() {
+  $("#kit").innerHTML = `<div class="card">
+      <h2>Profile picture and Facebook cover</h2>
+      <div class="pics"><div class="pp"><img src="media/profile.jpg" alt="Profile picture: the gold pine on dark green"></div>
+      <div class="cv"><img src="media/cover.jpg?v=${VER}" alt="Facebook cover: Pine View Carpentry logo, Cut roofs, Garden rooms, Fitted furniture"></div></div>
+      <p>The round picture is the pine on its own, so it stays clear when it's small. The cover keeps everything in the middle, so phones don't cut it off.</p>
+    </div>
+    <div class="card"><h2>Instagram</h2>
+      <span class="lbl">Name</span><p class="txt">${esc(KIT.name)}</p>
+      <span class="lbl">Bio</span><p class="txt">${esc(KIT.bio)}</p>
+      <span class="lbl">Link</span><p class="txt">${esc(KIT.link)}</p></div>
+    <div class="card"><h2>Facebook</h2>
+      <span class="lbl">Intro</span><p class="txt">${esc(KIT.fb_intro)}</p>
+      <span class="lbl">Category</span><p class="txt">${esc(KIT.category)}</p></div>
+    <div class="card"><h2>Happy with these?</h2>${chip("KIT")}<div id="kitpanel">${panel("KIT", "k")}</div></div>`;
+}
+
+let visIO = null;
+function fitVisible(el) {
+  unfitVisible();
+  const vv = window.visualViewport;
+  const place = () => { const h = vv ? vv.height : innerHeight, top = vv ? vv.offsetTop : 0; el.style.top = top + "px"; el.style.height = h + "px"; el.style.bottom = "auto"; };
+  place();
+  if (vv) { vv.addEventListener("resize", place); vv.addEventListener("scroll", place);
+    visIO = { disconnect() { vv.removeEventListener("resize", place); vv.removeEventListener("scroll", place); } }; }
+}
+function unfitVisible() { if (visIO) { visIO.disconnect(); visIO = null; } }
+
+let open = null;
+function openPost(id) {
+  const p = POSTS.find((x) => x.id === id); if (!p) return; closeStories(); open = p;
+  const sh = $("#sheet"); const idx = POSTS.indexOf(p);
+  const media = `<div class="slides" id="slides">${Array.from({ length: p.slides }, (_, i) => `<img src="${slide(p, i + 1)}" alt="Picture ${i + 1} of ${p.slides}" ${i ? 'loading="lazy"' : ""}>`).join("")}</div>
+      ${p.slides > 1 ? `<span class="count" id="count">1/${p.slides}</span><button class="arrow l" id="prevS" aria-label="Previous picture">‹</button><button class="arrow r" id="nextS" aria-label="Next picture">›</button>` : ""}`;
+  const capHtml = esc(p.caption + "\n\n" + p.tags).replace(/(^|\s)(#\w+)/g, '$1<span class="tag">$2</span>');
+  sh.innerHTML = `<article class="post" role="dialog" aria-modal="true" aria-label="Post ${p.n}">
+    <div class="ph"><span class="av"><img src="${AV}" alt=""></span><div class="who"><b>${esc(KIT.handle)}</b><span>Post ${p.n} of ${POSTS.length}${p.pin ? " · pinned" : ""}</span></div><button class="x" id="close" aria-label="Close">×</button></div>
+    <div class="media">${media}</div>
+    ${p.slides > 1 ? `<div class="dots" id="dots">${Array.from({ length: p.slides }, (_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}
+    <div class="cap2 clip" id="cap"><b>${esc(KIT.handle)}</b> ${capHtml}</div><button class="more" id="more">more</button>
+    <div class="sched">${esc(when(p, "7pm"))} · Instagram + Facebook</div>
+    <div class="ap" id="ap"></div>
+    <div class="nav"><button class="btn" id="prevP" ${idx ? "" : "disabled"}>‹ ${idx ? "Post " + POSTS[idx - 1].n : ""}</button><button class="btn" id="nextP" ${idx < POSTS.length - 1 ? "" : "disabled"}>${idx < POSTS.length - 1 ? "Post " + POSTS[idx + 1].n : ""} ›</button></div>
+  </article>`;
+  sh.hidden = false; sh.scrollTop = 0; document.body.style.overflow = "hidden"; document.body.classList.add("modal"); fitVisible(sh);
+  renderApproval();
+  $("#close").onclick = closePost; $("#more").onclick = () => { $("#cap").classList.remove("clip"); $("#more").hidden = true; };
+  $("#prevP").onclick = () => openPost(POSTS[idx - 1].id); $("#nextP").onclick = () => openPost(POSTS[idx + 1].id);
+  const sl = $("#slides");
+  if (sl && p.slides > 1) {
+    const go = (d) => sl.scrollBy({ left: d * sl.clientWidth, behavior: "smooth" });
+    $("#prevS").onclick = () => go(-1); $("#nextS").onclick = () => go(1);
+    sl.addEventListener("scroll", () => { const i = Math.round(sl.scrollLeft / sl.clientWidth); $("#count").textContent = `${i + 1}/${p.slides}`;
+      [...$("#dots").children].forEach((d, k) => d.classList.toggle("on", k === i)); }, { passive: true });
+  }
+  $("#close").focus({ preventScroll: true });
+}
+function closePost() { unfitVisible(); $("#sheet").hidden = true; $("#sheet").innerHTML = ""; document.body.style.overflow = ""; document.body.classList.remove("modal", "typing"); open = null; }
+function renderApproval() { if (!open) return; const ap = $("#ap"); if (ap) ap.innerHTML = panel(open.id, "s"); }
+
+let sq = [], si = 0, timer = null, t0 = 0;
+const DUR = 5000;
+function openStories(list) { sq = list; si = 0; const v = $("#stv"); v.hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("modal"); fitVisible(v); showStory(); $("#ring").classList.add("seen"); }
+function showStory() {
+  clearInterval(timer); const s = STORIES.find((x) => x.id === sq[si]); const v = $("#stv");
+  v.innerHTML = `<div class="frame" role="dialog" aria-modal="true" aria-label="Story ${si + 1} of ${sq.length}"><img src="${storyImg(s.id)}" alt="Story: ${esc(s.note)}">
+    <div class="bars">${sq.map((_, k) => `<i class="${k < si ? "done" : ""}"><b id="${k === si ? "pb" : ""}"></b></i>`).join("")}</div>
+    <div class="sth"><span class="av"><img src="${AV}" alt=""></span><b>${esc(KIT.handle)}</b><span>Story ${s.n}</span><button id="stx" aria-label="Close stories">×</button></div>
+    <button class="zone l" id="zl" aria-label="Previous story"></button><button class="zone r" id="zr" aria-label="Next story"></button>
+    <div class="stcap">${esc(s.note)} · ${esc(when(s, "midday"))}</div></div>`;
+  $("#stx").onclick = closeStories; $("#zl").onclick = () => step(-1); $("#zr").onclick = () => step(1);
+  t0 = Date.now(); const pb = $("#pb");
+  timer = setInterval(() => { const f = (Date.now() - t0) / DUR; if (pb) pb.style.width = Math.min(100, f * 100) + "%"; if (f >= 1) step(1); }, 50);
+}
+function step(d) { si += d; if (si < 0) si = 0; if (si >= sq.length) return closeStories(); showStory(); }
+function closeStories() { const v = $("#stv"); if (v.hidden) return; unfitVisible(); clearInterval(timer); v.hidden = true; v.innerHTML = ""; if ($("#sheet").hidden) { document.body.style.overflow = ""; document.body.classList.remove("modal"); } }
+
+function showTab(id) {
+  document.querySelectorAll("[role=tab]").forEach((b) => b.setAttribute("aria-selected", String(b.id === id)));
+  $("#v-profile").hidden = id !== "t-profile"; $("#v-order").hidden = id !== "t-order"; $("#v-kit").hidden = id !== "t-kit";
+  try { localStorage.setItem(KEY + "-tab", id); } catch (_) {}
+}
+document.addEventListener("click", (e) => {
+  const byId = (id) => document.getElementById(id);
+  const snd = e.target.closest("#send");
+  if (snd) { if (!ALL.some((k) => statusOf(k) !== "waiting")) { e.preventDefault(); $("#hint").innerHTML = "<b>Approve or ask for a change on at least one first.</b>"; } else { renderBar(); } return; }
+  const okb = e.target.closest("[data-ok]"); if (okb) { setReview(okb.dataset.ok, { status: "approved", note: "" }); return; }
+  const chb = e.target.closest("[data-chg]"); if (chb) { const k = chb.dataset.chg, pre = chb.dataset.pre; const f = byId(pre + "f-" + k);
+    if (f) { f.hidden = false; const r = byId(pre + "r-" + k); if (r) r.hidden = true; byId(pre + "n-" + k).focus(); } return; }
+  const cb = e.target.closest("[data-cancel]"); if (cb) { const k = cb.dataset.cancel, pre = cb.dataset.pre; byId(pre + "f-" + k).hidden = true; const r = byId(pre + "r-" + k); if (r) r.hidden = false; document.body.classList.remove("typing"); return; }
+  const svb = e.target.closest("[data-savechg]"); if (svb) { const k = svb.dataset.savechg; const ta = byId(svb.dataset.pre + "n-" + k); const note = ta.value.trim();
+    if (!note) { ta.placeholder = "Write what should change first"; ta.focus(); return; } ta.blur(); setReview(k, { status: "changes", note }); return; }
+  if (e.target.id === "allTop") { approveAll(e.target); return; }
+  const t = e.target.closest("[data-post],[data-story],[data-hl],#ring,[role=tab]"); if (!t) return;
+  if (t.dataset.post) openPost(t.dataset.post);
+  else if (t.dataset.story) { const order = STORIES.map((s) => s.id); openStories(order.slice(order.indexOf(t.dataset.story))); }
+  else if (t.dataset.hl) openStories(HIGHLIGHTS[+t.dataset.hl][1]);
+  else if (t.id === "ring") openStories(STORIES.map((s) => s.id));
+  else if (t.getAttribute("role") === "tab") showTab(t.id);
+});
+$("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") closePost(); });
+document.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches("textarea")) { document.body.classList.add("typing");
+  setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 400); } });
+document.addEventListener("focusout", (e) => { if (e.target.matches && e.target.matches("textarea")) setTimeout(() => {
+  const a = document.activeElement; if (!a || !a.matches || !a.matches("textarea")) document.body.classList.remove("typing"); }, 150); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { if (!$("#stv").hidden) closeStories(); else if (!$("#sheet").hidden) closePost(); }
+  if (!$("#stv").hidden && (e.key === "ArrowRight" || e.key === "ArrowLeft")) step(e.key === "ArrowRight" ? 1 : -1);
+});
+
+function renderAll() { renderGrid(); renderList(); renderKit(); renderApproval(); renderBar(); }
+renderProfile(); renderAll();
+try { const tab = localStorage.getItem(KEY + "-tab"); if (tab === "t-order" || tab === "t-kit") showTab(tab); } catch (_) {}
+function fromHash() { const h = location.hash.slice(1).toUpperCase(); if (/^P\d\d$/.test(h)) { showTab("t-profile"); openPost(h); } }
+fromHash(); addEventListener("hashchange", fromHash);
+})();
+</script>
+</body>
+</html>
