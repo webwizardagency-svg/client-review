@@ -93,7 +93,7 @@ main { padding-block: 22px 170px; }
 .items { display: grid; gap: 10px; }
 .item { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .item .th { width: 76px; aspect-ratio: 4/5; border-radius: 8px; overflow: hidden; background: var(--tile); border: 0; padding: 0; cursor: pointer; }
-.item .th.story { aspect-ratio: 9/16; }
+.item .th.story, .item .th.reel { aspect-ratio: 9/16; }
 .item .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .item .meta { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .item .top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
@@ -148,6 +148,7 @@ main { padding-block: 22px 170px; }
 .slides { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .slides::-webkit-scrollbar { display: none; }
 .slides img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; scroll-snap-align: start; }
+.media video { width: 100%; aspect-ratio: 9/16; display: block; background: #000; object-fit: cover; }
 .count { position: absolute; top: 10px; right: 10px; padding: 3px 9px; border-radius: 12px; background: rgba(12,18,14,.72); color: #fff; font-size: 12.5px; font-weight: 700; }
 .arrow { position: absolute; top: 50%; translate: 0 -50%; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.88); color: #111; cursor: pointer; font-size: 20px; display: grid; place-items: center; }
 .arrow.l { left: 8px; } .arrow.r { right: 8px; }
@@ -192,9 +193,9 @@ body.modal .sendbar, body.typing .sendbar { display: none; }
   <div class="wrap">
     <img class="logo" src="media/logo.png" alt="Pine View Carpentry">
     <h1>Your Facebook &amp; Instagram posts</h1>
-    <p><b>12 posts and 6 stories, made from your own job photos.</b> Plus your profile picture, Facebook cover and bio. Nothing goes out until you're happy with it.</p>
+    <p><b id="countline"></b> Plus your profile picture, Facebook cover and bio. Nothing goes out until you're happy with it.</p>
     <div class="how">
-      <div><b>Tap any post</b> to see it as it'll look on Instagram: swipe the pictures and read the caption. <b>Tap the round logo</b> to watch the stories.</div>
+      <div><b>Tap any post</b> to see it as it'll look on Instagram: swipe the pictures, play the reels and read the caption. <b>Tap the round logo</b> to watch the stories.</div>
       <span>Tap <b>Approve</b> or <b>Ask for a change</b> on each one, or approve them all at once. Then tap <b>Send to Justin</b> at the bottom: WhatsApp opens with your answers written out, ready to send.</span>
       <button class="allbtn" id="allTop">Approve all</button>
     </div>
@@ -221,7 +222,7 @@ body.modal .sendbar, body.typing .sendbar { display: none; }
       <div class="gtabs"><span class="on">Posts</span><span>Reels</span><span>Tagged</span></div>
       <div class="grid" id="grid"></div>
     </div>
-    <p class="note">Pinned posts first, then newest first: how your grid will look once all 12 are up.</p>
+    <p class="note" id="gridnote"></p>
   </section>
   <section id="v-order" role="tabpanel" aria-labelledby="t-order" hidden>
     <div class="list" id="list"></div>
@@ -242,20 +243,25 @@ body.modal .sendbar, body.typing .sendbar { display: none; }
 <script>
 (function () {
 "use strict";
-const KEY = "pv-review-batch1", WA = "447577788449", VER = "11301241";
-const POSTS = [{"id": "P01", "n": 1, "title": "Meet Owen", "caption": "Hi, I'm Owen, the carpenter behind Pine View Carpentry.\n\nI've been on the tools for 16 years. Cut roofs, first and second fix, garden rooms, fitted wardrobes, bespoke joinery and flooring. Basically anything carpentry.\n\nPeople I've worked for say I'm friendly, fair on price and the work's good quality. That's how I want every job to go.\n\nGot a job in mind? Send me a message with a photo and I'll get back to you with a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": true, "slides": 3, "week": 1, "day": "Monday", "order": 0}, {"id": "P02", "n": 2, "title": "Cut roofs, pitched on site", "caption": "Cut roofs, pitched on site.\n\nNo factory trusses here. Every rafter is measured and cut on site to fit the building.\n\nSwipe to see these ones go up.\n\nNew roof, extension roof or garage roof coming up? Message me for a free quote.", "tags": "#cutroof #roofcarpentry #carpenter #carpentry #hampshire", "pin": false, "slides": 4, "week": 1, "day": "Wednesday", "order": 2}, {"id": "P03", "n": 3, "title": "FAQ: How much will it cost?", "caption": "How much will it cost? It's the first thing everyone asks, and fair enough.\n\nEvery job is different, so I don't guess. I come out, measure up and send you a quote.\n\nA 30% deposit books your date and the rest is paid when the job's finished. Bigger jobs are split into stages.\n\nMessage me with a photo of the job for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": false, "slides": 4, "week": 1, "day": "Friday", "order": 4}, {"id": "P04", "n": 4, "title": "Wall panelling, before and after", "caption": "Wall panelling, before and after.\n\nFitted, filled and ready for paint, then finished off with a new floor. Swipe for a closer look.\n\nPanelling, skirting, architrave and doors: message me for a free quote.", "tags": "#wallpanelling #panelling #secondfix #carpentry #hampshire", "pin": false, "slides": 3, "week": 1, "day": "Sunday", "order": 6}, {"id": "P05", "n": 5, "title": "Garden buildings, frame to finished", "caption": "Garden buildings, built from the frame up.\n\nSwipe to see one go from a bare timber frame to clad and roofed, plus a smaller garden room on another job.\n\nThinking about a garden room, home office or workshop? Message me for a free quote.", "tags": "#gardenroom #gardenbuilding #timberframe #carpentry #hampshire", "pin": false, "slides": 7, "week": 2, "day": "Monday", "order": 7}, {"id": "P06", "n": 6, "title": "FAQ: When can you start?", "caption": "When can you start? It depends on how busy the diary is.\n\nWhen I come out to measure up, I'll give you a start date. If you've got a job planned for the new year, get in touch now and I'll get you in the diary.\n\nMessage me with a photo of the job for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": false, "slides": 3, "week": 2, "day": "Wednesday", "order": 9}, {"id": "P07", "n": 7, "title": "Made to fit awkward spaces", "caption": "Made to fit the space you've actually got.\n\nSloping ceilings, under the stairs, alcoves. Shop-bought furniture never quite fits, so I build it to measure.\n\nThese fitted wardrobes run right down under a sloping ceiling, with open shelves at the low end. Swipe to see.\n\nMessage me for a free quote.", "tags": "#fittedwardrobes #bespokejoinery #joinery #carpentry #hampshire", "pin": false, "slides": 3, "week": 2, "day": "Friday", "order": 11}, {"id": "P08", "n": 8, "title": "New floors", "caption": "New floors, laid and finished. Swipe through the rooms.\n\nFlooring is often the last job in a room and the one you notice every day, so it's worth doing right.\n\nMessage me for a free quote.", "tags": "#flooring #floorfitting #carpenter #carpentry #hampshire", "pin": false, "slides": 4, "week": 2, "day": "Sunday", "order": 13}, {"id": "P09", "n": 9, "title": "What's in a cut roof?", "caption": "What's actually in a cut roof? Here are the main parts, named.\n\nA cut roof is built on site from loose timber instead of factory-made trusses. It takes more skill, but the roof fits the building exactly and leaves the loft space open.\n\nSwipe through, and send me a message if you've got a roof or extension coming up.", "tags": "#cutroof #roofcarpentry #carpentry #joinery #hampshire", "pin": false, "slides": 7, "week": 3, "day": "Monday", "order": 14}, {"id": "P10", "n": 10, "title": "FAQ: How long will it take?", "caption": "How long will it take? Honestly, it depends on the job. A pair of alcove units isn't the same as a new roof.\n\nWhen I come out to measure up, I'll tell you how long yours will take, so you can plan around it.\n\nMessage me with a photo of the job for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": false, "slides": 3, "week": 3, "day": "Wednesday", "order": 16}, {"id": "P11", "n": 11, "title": "First fix: a big roof under cover", "caption": "A big one. A new roof going up under a full scaffold wrap.\n\nFirst fix is the structure everything else hangs off, so it has to be right: roofs, joists, stud walls.\n\nBuilders and homeowners, if you've got first fix work coming up, message me for a free quote.", "tags": "#firstfix #roofcarpentry #carpenter #carpentry #hampshire", "pin": false, "slides": 3, "week": 3, "day": "Friday", "order": 18}, {"id": "P12", "n": 12, "title": "How it works", "caption": "Here's how it works with Pine View Carpentry.\n\n1. Send me a message with a photo of the job.\n2. I come out, measure up and send you a quote.\n3. A 30% deposit books your date. The rest is paid when it's finished.\n\nCut roofs, first and second fix, garden rooms, fitted wardrobes, bespoke joinery and flooring. Based in Headley Down, Hampshire.\n\nMessage me for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": true, "slides": 3, "week": 3, "day": "Sunday", "order": 20}];
+const KEY = "pv-review-batch1", WA = "447577788449", VER = "11301310";
+const POSTS = [{"id": "P01", "n": 1, "kind": "carousel", "title": "Meet Owen", "caption": "Hi, I'm Owen, the carpenter behind Pine View Carpentry.\n\nI've been on the tools for 16 years. Cut roofs, first and second fix, garden rooms, fitted wardrobes, bespoke joinery and flooring. Basically anything carpentry.\n\nPeople I've worked for say I'm friendly, fair on price and the work's good quality. That's how I want every job to go.\n\nGot a job in mind? Send me a message with a photo and I'll get back to you with a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": true, "week": 1, "day": "Monday", "order": 0, "slides": 3}, {"id": "P07", "n": 2, "kind": "carousel", "title": "Made to fit awkward spaces", "caption": "Made to fit the space you've actually got.\n\nSloping ceilings, under the stairs, alcoves. Shop-bought furniture never quite fits, so I build it to measure.\n\nThese fitted wardrobes run right down under a sloping ceiling, with open shelves at the low end. Swipe to see.\n\nMessage me for a free quote.", "tags": "#fittedwardrobes #bespokejoinery #joinery #carpentry #hampshire", "pin": true, "week": 1, "day": "Tuesday", "order": 1, "slides": 3}, {"id": "R1", "n": 3, "kind": "reel", "title": "Reel: cut roof, built on site", "caption": "Cut roofs, built on site from loose timber. Every rafter is measured and cut to fit the building.\n\nGot a roof or extension coming up? Message me for a free quote.", "tags": "#cutroof #roofcarpentry #carpenter #carpentry #hampshire", "pin": false, "week": 1, "day": "Wednesday", "order": 2, "secs": 16.0}, {"id": "P05", "n": 4, "kind": "carousel", "title": "Garden buildings, frame to finished", "caption": "Garden buildings, built from the frame up.\n\nSwipe to see one go from a bare timber frame to clad and roofed, plus a smaller garden room on another job.\n\nThinking about a garden room, home office or workshop? Message me for a free quote.", "tags": "#gardenroom #gardenbuilding #timberframe #carpentry #hampshire", "pin": false, "week": 1, "day": "Friday", "order": 4, "slides": 7}, {"id": "P03", "n": 5, "kind": "carousel", "title": "FAQ: How much will it cost?", "caption": "How much will it cost? It's the first thing everyone asks, and fair enough.\n\nEvery job is different, so I don't guess. I come out, measure up and send you a quote.\n\nA 30% deposit books your date and the rest is paid when the job's finished. Bigger jobs are split into stages.\n\nMessage me with a photo of the job for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": false, "week": 1, "day": "Sunday", "order": 6, "slides": 4}, {"id": "P02", "n": 6, "kind": "carousel", "title": "Cut roofs, pitched on site", "caption": "Cut roofs, pitched on site.\n\nNo factory trusses here. Every rafter is measured and cut on site to fit the building.\n\nSwipe to see these ones go up.\n\nNew roof, extension roof or garage roof coming up? Message me for a free quote.", "tags": "#cutroof #roofcarpentry #carpenter #carpentry #hampshire", "pin": false, "week": 2, "day": "Monday", "order": 7, "slides": 3}, {"id": "R3", "n": 7, "kind": "reel", "title": "Reel: made to fit", "caption": "Made to fit the space you've actually got. Sloping ceilings, alcoves, under the stairs.\n\nShop-bought furniture never quite fits, so I build it to measure. Message me with a photo of the space for a free quote.", "tags": "#fittedwardrobes #alcoveunits #bespokejoinery #carpentry #hampshire", "pin": false, "week": 2, "day": "Tuesday", "order": 8, "secs": 15.8}, {"id": "P11", "n": 8, "kind": "carousel", "title": "First fix: a big roof under cover", "caption": "A big one. A new roof going up under a full scaffold wrap.\n\nFirst fix is the structure everything else hangs off, so it has to be right: roofs, joists, stud walls.\n\nBuilders and homeowners, if you've got first fix work coming up, message me for a free quote.", "tags": "#firstfix #roofcarpentry #carpenter #carpentry #hampshire", "pin": false, "week": 2, "day": "Wednesday", "order": 9, "slides": 3}, {"id": "P06", "n": 9, "kind": "carousel", "title": "FAQ: When can you start?", "caption": "When can you start? It depends on how busy the diary is.\n\nWhen I come out to measure up, I'll give you a start date. If you've got a job planned for the new year, get in touch now and I'll get you in the diary.\n\nMessage me with a photo of the job for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": false, "week": 2, "day": "Friday", "order": 11, "slides": 3}, {"id": "P04", "n": 10, "kind": "carousel", "title": "Wall panelling, before and after", "caption": "Wall panelling, before and after.\n\nFitted, filled and ready for paint, then finished off with a new floor. Swipe for a closer look.\n\nPanelling, skirting, architrave and doors: message me for a free quote.", "tags": "#wallpanelling #panelling #secondfix #carpentry #hampshire", "pin": false, "week": 2, "day": "Sunday", "order": 13, "slides": 3}, {"id": "R2", "n": 11, "kind": "reel", "title": "Reel: garden buildings, frame to finished", "caption": "Garden buildings, built from the frame up.\n\nThinking about a garden room, home office or workshop? Message me with your plans for a free quote.", "tags": "#gardenroom #gardenbuilding #timberframe #carpentry #hampshire", "pin": false, "week": 3, "day": "Monday", "order": 14, "secs": 14.2}, {"id": "P09", "n": 12, "kind": "carousel", "title": "What's in a cut roof?", "caption": "What's actually in a cut roof? Here are the main parts, named.\n\nA cut roof is built on site from loose timber instead of factory-made trusses. It takes more skill, but the roof fits the building exactly and leaves the loft space open.\n\nSwipe through, and send me a message if you've got a roof or extension coming up.", "tags": "#cutroof #roofcarpentry #carpentry #joinery #hampshire", "pin": false, "week": 3, "day": "Tuesday", "order": 15, "slides": 8}, {"id": "P10", "n": 13, "kind": "carousel", "title": "FAQ: How long will it take?", "caption": "How long will it take? Honestly, it depends on the job. A pair of alcove units isn't the same as a new roof.\n\nWhen I come out to measure up, I'll tell you how long yours will take, so you can plan around it.\n\nMessage me with a photo of the job for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": false, "week": 3, "day": "Wednesday", "order": 16, "slides": 3}, {"id": "P08", "n": 14, "kind": "carousel", "title": "New floors", "caption": "New floors, laid and finished. Swipe through the rooms.\n\nFlooring is often the last job in a room and the one you notice every day, so it's worth doing right.\n\nMessage me for a free quote.", "tags": "#flooring #floorfitting #carpenter #carpentry #hampshire", "pin": false, "week": 3, "day": "Friday", "order": 18, "slides": 4}, {"id": "P12", "n": 15, "kind": "carousel", "title": "How it works", "caption": "Here's how it works with Pine View Carpentry.\n\n1. Send me a message with a photo of the job.\n2. I come out, measure up and send you a quote.\n3. A 30% deposit books your date. The rest is paid when it's finished.\n\nCut roofs, first and second fix, garden rooms, fitted wardrobes, bespoke joinery and flooring. Based in Headley Down, Hampshire.\n\nMessage me for a free quote.", "tags": "#carpenter #carpentry #joinery #hampshire #headleydown", "pin": false, "week": 3, "day": "Sunday", "order": 20, "slides": 3}];
 const STORIES = [{"id": "S01", "n": 1, "note": "Hi, I'm Owen", "week": 1, "day": "Monday", "order": 0}, {"id": "S02", "n": 2, "note": "Roof going up", "week": 1, "day": "Wednesday", "order": 2}, {"id": "S03", "n": 3, "note": "Panelling, done", "week": 1, "day": "Sunday", "order": 6}, {"id": "S04", "n": 4, "note": "Built to fit", "week": 2, "day": "Wednesday", "order": 9}, {"id": "S05", "n": 5, "note": "Frame up", "week": 3, "day": "Monday", "order": 14}, {"id": "S06", "n": 6, "note": "Free quotes", "week": 3, "day": "Friday", "order": 18}];
 const HIGHLIGHTS = [["Roofs", ["S02", "S05"]], ["Joinery", ["S03", "S04"]], ["About", ["S01", "S06"]]];
+const PIN_ORDER = ["P01", "P07"];
 const KIT = {"handle": "pine_view_carpentry", "name": "Pine View Carpentry | Carpenter", "category": "Carpenter", "bio": "Carpenter · 16 years on the tools\nCut roofs · garden rooms · fitted wardrobes\nFirst & second fix · flooring\nHeadley Down, Hampshire · free quotes 👇", "link": "pineviewcarpentry.co.uk", "fb_intro": "Carpenter in Headley Down, Hampshire. Cut roofs, garden rooms, fitted wardrobes. Free quotes."};
 const $ = (s, el) => (el || document).querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const slide = (p, i) => `media/${p.id}_${i}.jpg?v=${VER}`;
+const cover = (p) => p.kind === "reel" ? `media/${p.id}_cover.jpg?v=${VER}` : slide(p, 1);
+const nPics = POSTS.filter((p) => p.kind !== "reel").length, nReels = POSTS.length - nPics;
+const kindLine = (p) => p.kind === "reel" ? `reel, ${Math.round(p.secs)} seconds` : `${p.slides} pictures`;
 const storyImg = (id) => `media/${id}.jpg?v=${VER}`;
 const AV = "media/profile.jpg";
 const when = (x, t) => `Week ${x.week}, ${x.day}, ${t}`;
 const ICON = {
   carousel: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>',
-  pin: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg>'
+  pin: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg>',
+  reel: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
 };
 
 // ---- answers, kept on his phone until he sends them ----
@@ -326,12 +332,14 @@ function renderProfile() {
   $("#handle").textContent = KIT.handle;
   $("#bio").innerHTML = `<span class="nm">${esc(KIT.name)}</span>\n<span class="cat">${esc(KIT.category)}</span>\n${esc(KIT.bio)}\n<a href="https://${KIT.link}" target="_blank" rel="noopener">${esc(KIT.link)}</a>`;
   $("#npost").textContent = POSTS.length; $("#nstory").textContent = STORIES.length;
+  $("#countline").textContent = `${POSTS.length} posts (${nPics} picture posts and ${nReels} reels) and ${STORIES.length} stories, made from your own job photos.`;
+  $("#gridnote").textContent = `Pinned posts first, then newest first: how your grid will look once all ${POSTS.length} are up.`;
   $("#hl").innerHTML = HIGHLIGHTS.map(([name, ids], i) => `<button data-hl="${i}"><i><img src="${storyImg(ids[0])}" alt=""></i>${esc(name)}</button>`).join("");
 }
 function renderGrid() {
-  const order = [...POSTS.filter((p) => p.pin).reverse(), ...POSTS.filter((p) => !p.pin).reverse()];
+  const order = [...PIN_ORDER.map((id) => POSTS.find((p) => p.id === id)), ...POSTS.filter((p) => !p.pin).reverse()];
   $("#grid").innerHTML = order.map((p) => { const s = statusOf(p.id);
-    return `<button class="tile" data-post="${p.id}" aria-label="Post ${p.n}: ${esc(p.title)}"><img src="${slide(p, 1)}" alt="" loading="lazy">${p.pin ? ICON.pin : p.slides > 1 ? ICON.carousel : ""}<span class="n">${p.n}</span>${s === "approved" ? '<span class="st ok">✓</span>' : s === "changes" ? '<span class="st chg">!</span>' : ""}</button>`; }).join("");
+    return `<button class="tile" data-post="${p.id}" aria-label="Post ${p.n}: ${esc(p.title)}"><img src="${cover(p)}" alt="" loading="lazy">${p.pin ? ICON.pin : p.kind === "reel" ? ICON.reel : p.slides > 1 ? ICON.carousel : ""}<span class="n">${p.n}</span>${s === "approved" ? '<span class="st ok">✓</span>' : s === "changes" ? '<span class="st chg">!</span>' : ""}</button>`; }).join("");
 }
 function renderList() {
   const weeks = [];
@@ -339,9 +347,9 @@ function renderList() {
     .sort((a, b) => a.x.order - b.x.order || (a.t === "s" ? -1 : 1)).forEach((r) => {
       let g = weeks.find((k) => k.w === r.x.week); if (!g) weeks.push(g = { w: r.x.week, rows: [] }); g.rows.push(r);
     });
-  $("#list").innerHTML = `<p class="lead">Posts go out at 7pm and stories at midday, 4 posts and 2 stories a week.</p>` + weeks.map((g) => `<section class="week"><h2>Week ${g.w}</h2><div class="items">${g.rows.map((r) => r.t === "p"
-    ? `<div class="item"><button class="th" data-post="${r.x.id}" aria-label="Open post ${r.x.n}"><img src="${slide(r.x, 1)}" alt="" loading="lazy"></button>
-        <div class="meta"><div class="top"><span class="kind">Post ${r.x.n} · ${r.x.slides} pictures</span>${chip(r.x.id)}</div>
+  $("#list").innerHTML = `<p class="lead">Posts and reels go out at 7pm, 5 a week. Stories go out at midday, 2 a week.</p>` + weeks.map((g) => `<section class="week"><h2>Week ${g.w}</h2><div class="items">${g.rows.map((r) => r.t === "p"
+    ? `<div class="item"><button class="th${r.x.kind === "reel" ? " reel" : ""}" data-post="${r.x.id}" aria-label="Open post ${r.x.n}"><img src="${cover(r.x)}" alt="" loading="lazy"></button>
+        <div class="meta"><div class="top"><span class="kind">Post ${r.x.n} · ${kindLine(r.x)}</span>${chip(r.x.id)}</div>
         <b>${esc(r.x.title)}</b><span class="when">${esc(r.x.day)}, 7pm · Instagram + Facebook${r.x.pin ? " · pinned" : ""}</span>
         <span class="cap">${esc(r.x.caption.split("\n")[0])}</span>${panel(r.x.id, "l")}</div></div>`
     : `<div class="item"><button class="th story" data-story="${r.x.id}" aria-label="Open story ${r.x.n}"><img src="${storyImg(r.x.id)}" alt="" loading="lazy"></button>
@@ -379,13 +387,13 @@ let open = null;
 function openPost(id) {
   const p = POSTS.find((x) => x.id === id); if (!p) return; closeStories(); open = p;
   const sh = $("#sheet"); const idx = POSTS.indexOf(p);
-  const media = `<div class="slides" id="slides">${Array.from({ length: p.slides }, (_, i) => `<img src="${slide(p, i + 1)}" alt="Picture ${i + 1} of ${p.slides}" ${i ? 'loading="lazy"' : ""}>`).join("")}</div>
+  const media = p.kind === "reel" ? `<video src="media/${p.id}.mp4?v=${VER}" poster="${cover(p)}" controls playsinline preload="metadata"></video>` : `<div class="slides" id="slides">${Array.from({ length: p.slides }, (_, i) => `<img src="${slide(p, i + 1)}" alt="Picture ${i + 1} of ${p.slides}" ${i ? 'loading="lazy"' : ""}>`).join("")}</div>
       ${p.slides > 1 ? `<span class="count" id="count">1/${p.slides}</span><button class="arrow l" id="prevS" aria-label="Previous picture">‹</button><button class="arrow r" id="nextS" aria-label="Next picture">›</button>` : ""}`;
   const capHtml = esc(p.caption + "\n\n" + p.tags).replace(/(^|\s)(#\w+)/g, '$1<span class="tag">$2</span>');
   sh.innerHTML = `<article class="post" role="dialog" aria-modal="true" aria-label="Post ${p.n}">
-    <div class="ph"><span class="av"><img src="${AV}" alt=""></span><div class="who"><b>${esc(KIT.handle)}</b><span>Post ${p.n} of ${POSTS.length}${p.pin ? " · pinned" : ""}</span></div><button class="x" id="close" aria-label="Close">×</button></div>
+    <div class="ph"><span class="av"><img src="${AV}" alt=""></span><div class="who"><b>${esc(KIT.handle)}</b><span>Post ${p.n} of ${POSTS.length}${p.kind === "reel" ? " · reel" : ""}${p.pin ? " · pinned" : ""}</span></div><button class="x" id="close" aria-label="Close">×</button></div>
     <div class="media">${media}</div>
-    ${p.slides > 1 ? `<div class="dots" id="dots">${Array.from({ length: p.slides }, (_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}
+    ${p.kind !== "reel" && p.slides > 1 ? `<div class="dots" id="dots">${Array.from({ length: p.slides }, (_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}
     <div class="cap2 clip" id="cap"><b>${esc(KIT.handle)}</b> ${capHtml}</div><button class="more" id="more">more</button>
     <div class="sched">${esc(when(p, "7pm"))} · Instagram + Facebook</div>
     <div class="ap" id="ap"></div>
@@ -396,7 +404,7 @@ function openPost(id) {
   $("#close").onclick = closePost; $("#more").onclick = () => { $("#cap").classList.remove("clip"); $("#more").hidden = true; };
   $("#prevP").onclick = () => openPost(POSTS[idx - 1].id); $("#nextP").onclick = () => openPost(POSTS[idx + 1].id);
   const sl = $("#slides");
-  if (sl && p.slides > 1) {
+  if (sl && p.kind !== "reel" && p.slides > 1) {
     const go = (d) => sl.scrollBy({ left: d * sl.clientWidth, behavior: "smooth" });
     $("#prevS").onclick = () => go(-1); $("#nextS").onclick = () => go(1);
     sl.addEventListener("scroll", () => { const i = Math.round(sl.scrollLeft / sl.clientWidth); $("#count").textContent = `${i + 1}/${p.slides}`;
@@ -404,7 +412,7 @@ function openPost(id) {
   }
   $("#close").focus({ preventScroll: true });
 }
-function closePost() { unfitVisible(); $("#sheet").hidden = true; $("#sheet").innerHTML = ""; document.body.style.overflow = ""; document.body.classList.remove("modal", "typing"); open = null; }
+function closePost() { unfitVisible(); const v = $("#sheet video"); if (v) v.pause(); $("#sheet").hidden = true; $("#sheet").innerHTML = ""; document.body.style.overflow = ""; document.body.classList.remove("modal", "typing"); open = null; }
 function renderApproval() { if (!open) return; const ap = $("#ap"); if (ap) ap.innerHTML = panel(open.id, "s"); }
 
 let sq = [], si = 0, timer = null, t0 = 0;
@@ -460,7 +468,7 @@ document.addEventListener("keydown", (e) => {
 function renderAll() { renderGrid(); renderList(); renderKit(); renderApproval(); renderBar(); }
 renderProfile(); renderAll();
 try { const tab = localStorage.getItem(KEY + "-tab"); if (tab === "t-order" || tab === "t-kit") showTab(tab); } catch (_) {}
-function fromHash() { const h = location.hash.slice(1).toUpperCase(); if (/^P\d\d$/.test(h)) { showTab("t-profile"); openPost(h); } }
+function fromHash() { const h = location.hash.slice(1).toUpperCase(); if (/^(P\d\d|R\d)$/.test(h)) { showTab("t-profile"); openPost(h); } }
 fromHash(); addEventListener("hashchange", fromHash);
 })();
 </script>
